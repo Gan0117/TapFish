@@ -1,3 +1,11 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+/ios/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.local
+.env.*
+supabase_local_config.json
