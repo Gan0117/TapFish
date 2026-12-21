@@ -1,0 +1,765 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://src/scenes/fishing/fishing_scene.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/art/biomes/biome_pond.png" id="2_biome"]
+[ext_resource type="Texture2D" path="res://assets/art/avatars/animal_cat.png" id="3_avatar"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/bobber_water.png" id="4_bobber"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/alert_bang.png" id="5_bang"]
+[ext_resource type="Texture2D" path="res://assets/art/items/pole_wooden.png" id="6_pole"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icon_coin.png" id="7_coin"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icon_fish.png" id="8_fish"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_catch_bar"]
+bg_color = Color(0.55, 0.88, 0.34, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.95, 0.55, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_action_hint"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.365, 0.608, 0.278, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.16, 0.11, 0.06, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_result_card"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.957, 0.894, 0.757, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.369, 0.227, 0.133, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rarity_pill"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.55, 0.5, 0.42, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.18, 0.11, 0.06, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_size_pill"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.32, 0.21, 0.13, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.18, 0.11, 0.06, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sprite_frame"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.24, 0.36, 0.46, 0.25)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.451, 0.278, 0.165, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+anti_aliasing = false
+
+[node name="FishingScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="WorldView" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BiomeBg" type="TextureRect" parent="WorldView"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_biome")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="TimeTint" type="ColorRect" parent="WorldView"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.9, 0.72, 0.14)
+
+[node name="WeatherParticles" type="CPUParticles2D" parent="WorldView"]
+position = Vector2(200, -10)
+emitting = false
+amount = 36
+lifetime = 1.9
+emission_shape = 3
+emission_rect_extents = Vector2(220, 4)
+direction = Vector2(-0.22, 1)
+spread = 4.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 190.0
+initial_velocity_max = 260.0
+scale_amount_min = 2.0
+scale_amount_max = 3.0
+color = Color(0.75, 0.88, 1, 0.55)
+
+[node name="StormFlash" type="ColorRect" parent="WorldView"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.92, 0.95, 1, 0)
+
+[node name="RippleEffect" type="Node2D" parent="WorldView"]
+
+[node name="FishingLine" type="Node2D" parent="WorldView"]
+
+[node name="AvatarContainer" type="Control" parent="WorldView"]
+layout_mode = 0
+offset_left = 56.0
+offset_top = 214.0
+offset_right = 152.0
+offset_bottom = 310.0
+pivot_offset = Vector2(48, 86)
+mouse_filter = 2
+
+[node name="LayerBase" type="TextureRect" parent="WorldView/AvatarContainer"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_avatar")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LayerOutfit" type="TextureRect" parent="WorldView/AvatarContainer"]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LayerAccessory" type="TextureRect" parent="WorldView/AvatarContainer"]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LayerHat" type="TextureRect" parent="WorldView/AvatarContainer"]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BobberSprite" type="TextureRect" parent="WorldView"]
+visible = false
+texture_filter = 1
+layout_mode = 0
+offset_left = 214.0
+offset_top = 290.0
+offset_right = 246.0
+offset_bottom = 322.0
+mouse_filter = 2
+texture = ExtResource("4_bobber")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AlertBang" type="TextureRect" parent="WorldView"]
+visible = false
+texture_filter = 1
+layout_mode = 0
+offset_left = 214.0
+offset_top = 240.0
+offset_right = 246.0
+offset_bottom = 272.0
+mouse_filter = 2
+texture = ExtResource("5_bang")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TopOverlay" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 62.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+
+[node name="TopRow" type="HBoxContainer" parent="TopOverlay"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="QuickEquipPill" type="PanelContainer" parent="TopOverlay/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudPill"
+
+[node name="EquipRow" type="HBoxContainer" parent="TopOverlay/TopRow/QuickEquipPill"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="PoleIcon" type="TextureRect" parent="TopOverlay/TopRow/QuickEquipPill/EquipRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("6_pole")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PoleLabel" type="Label" parent="TopOverlay/TopRow/QuickEquipPill/EquipRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.965, 0.878, 1)
+theme_override_font_sizes/font_size = 11
+text = "Wooden"
+
+[node name="Sep" type="Label" parent="TopOverlay/TopRow/QuickEquipPill/EquipRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.831, 0.631, 0.353, 0.8)
+text = "|"
+
+[node name="BaitIcon" type="TextureRect" parent="TopOverlay/TopRow/QuickEquipPill/EquipRow"]
+visible = false
+texture_filter = 1
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BaitLabel" type="Label" parent="TopOverlay/TopRow/QuickEquipPill/EquipRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.89, 0.55, 1)
+theme_override_font_sizes/font_size = 11
+text = "No Bait"
+clip_text = true
+
+[node name="EquipBtn" type="Button" parent="TopOverlay/TopRow/QuickEquipPill/EquipRow"]
+custom_minimum_size = Vector2(54, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Gear"
+
+[node name="BiomeBtn" type="Button" parent="TopOverlay/TopRow"]
+custom_minimum_size = Vector2(68, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Travel"
+
+[node name="StatusBanner" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -114.0
+offset_top = 68.0
+offset_right = 114.0
+offset_bottom = 104.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="StatusLabel" type="Label" parent="StatusBanner"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "PERFECT CAST!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CastMeterPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -52.0
+offset_top = -120.0
+offset_right = -14.0
+offset_bottom = 60.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"WoodPanel"
+
+[node name="CastTrack" type="ColorRect" parent="CastMeterPanel"]
+custom_minimum_size = Vector2(18, 156)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.14, 0.1, 0.08, 0.95)
+
+[node name="SweetSpotBand" type="ColorRect" parent="CastMeterPanel/CastTrack"]
+layout_mode = 0
+offset_top = 8.0
+offset_right = 18.0
+offset_bottom = 24.0
+mouse_filter = 2
+color = Color(0.98, 0.8, 0.2, 0.88)
+
+[node name="CastFill" type="ColorRect" parent="CastMeterPanel/CastTrack"]
+layout_mode = 0
+offset_top = 156.0
+offset_right = 18.0
+offset_bottom = 156.0
+mouse_filter = 2
+color = Color(0.45, 0.78, 0.35, 1)
+
+[node name="CastMarker" type="ColorRect" parent="CastMeterPanel/CastTrack"]
+layout_mode = 0
+offset_left = -3.0
+offset_top = 150.0
+offset_right = 21.0
+offset_bottom = 156.0
+mouse_filter = 2
+color = Color(1, 0.98, 0.9, 1)
+
+[node name="FightGaugePanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -84.0
+offset_top = -168.0
+offset_right = -12.0
+offset_bottom = 84.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"WoodPanel"
+
+[node name="GaugeRow" type="HBoxContainer" parent="FightGaugePanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="WaterTrack" type="ColorRect" parent="FightGaugePanel/GaugeRow"]
+custom_minimum_size = Vector2(34, 224)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.11, 0.25, 0.38, 0.95)
+
+[node name="CatchBar" type="Panel" parent="FightGaugePanel/GaugeRow/WaterTrack"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 120.0
+offset_right = 32.0
+offset_bottom = 178.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_catch_bar")
+
+[node name="FishIcon" type="TextureRect" parent="FightGaugePanel/GaugeRow/WaterTrack"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 5.0
+offset_top = 130.0
+offset_right = 29.0
+offset_bottom = 154.0
+mouse_filter = 2
+texture = ExtResource("8_fish")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ProgressTrack" type="ColorRect" parent="FightGaugePanel/GaugeRow"]
+custom_minimum_size = Vector2(14, 224)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.16, 0.11, 0.08, 0.95)
+
+[node name="ProgressFill" type="ColorRect" parent="FightGaugePanel/GaugeRow/ProgressTrack"]
+layout_mode = 0
+offset_top = 146.0
+offset_right = 14.0
+offset_bottom = 224.0
+mouse_filter = 2
+color = Color(0.95, 0.78, 0.25, 1)
+
+[node name="LowerTouchZone" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -245.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="ActionHintPanel" type="PanelContainer" parent="LowerTouchZone"]
+custom_minimum_size = Vector2(228, 56)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -114.0
+offset_top = -76.0
+offset_right = 114.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_action_hint")
+
+[node name="ActionHintLabel" type="Label" parent="LowerTouchZone/ActionHintPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.975, 0.89, 1)
+theme_override_colors/font_outline_color = Color(0.14, 0.09, 0.04, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 16
+text = "HOLD TO CAST"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PauseOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.06, 0.05, 0.72)
+
+[node name="PauseCard" type="PanelContainer" parent="PauseOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -125.0
+offset_top = -84.0
+offset_right = 125.0
+offset_bottom = 84.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PauseVBox" type="VBoxContainer" parent="PauseOverlay/PauseCard"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="PauseTitle" type="Label" parent="PauseOverlay/PauseCard/PauseVBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="PauseSub" type="Label" parent="PauseOverlay/PauseCard/PauseVBox"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Your catch fight is frozen safely."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ResumeBtn" type="Button" parent="PauseOverlay/PauseCard/PauseVBox"]
+custom_minimum_size = Vector2(180, 50)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"PrimaryButton"
+text = "RESUME"
+
+[node name="ResultModal" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.06, 0.05, 0.68)
+
+[node name="LegendaryGlow" type="ColorRect" parent="ResultModal"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.85, 0.25, 0)
+
+[node name="DismissBtn" type="Button" parent="ResultModal"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+flat = true
+
+[node name="ResultCard" type="PanelContainer" parent="ResultModal"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -142.0
+offset_top = -172.0
+offset_right = 142.0
+offset_bottom = 172.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_result_card")
+
+[node name="ResultVBox" type="VBoxContainer" parent="ResultModal/ResultCard"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="LegendaryBanner" type="Label" parent="ResultModal/ResultCard/ResultVBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.68, 0.06, 1)
+theme_override_colors/font_outline_color = Color(0.26, 0.14, 0.02, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 15
+text = "★ LEGENDARY CATCH! ★"
+horizontal_alignment = 1
+
+[node name="BadgeRow" type="HBoxContainer" parent="ResultModal/ResultCard/ResultVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="FishSpriteFrame" type="PanelContainer" parent="ResultModal/ResultCard/ResultVBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_sprite_frame")
+
+[node name="ResultFishSprite" type="TextureRect" parent="ResultModal/ResultCard/ResultVBox/FishSpriteFrame"]
+texture_filter = 1
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ResultNameLabel" type="Label" parent="ResultModal/ResultCard/ResultVBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "Pond Carp"
+horizontal_alignment = 1
+
+[node name="MetaRow" type="HBoxContainer" parent="ResultModal/ResultCard/ResultVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="RarityPill" type="PanelContainer" parent="ResultModal/ResultCard/ResultVBox/MetaRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_rarity_pill")
+
+[node name="RarityLabel" type="Label" parent="ResultModal/ResultCard/ResultVBox/MetaRow/RarityPill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.98, 0.9, 1)
+theme_override_font_sizes/font_size = 11
+text = "COMMON"
+
+[node name="SizePill" type="PanelContainer" parent="ResultModal/ResultCard/ResultVBox/MetaRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_size_pill")
+
+[node name="SizeLabel" type="Label" parent="ResultModal/ResultCard/ResultVBox/MetaRow/SizePill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "Medium"
+
+[node name="RewardRow" type="HBoxContainer" parent="ResultModal/ResultCard/ResultVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="CoinBox" type="HBoxContainer" parent="ResultModal/ResultCard/ResultVBox/RewardRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="CoinIcon" type="TextureRect" parent="ResultModal/ResultCard/ResultVBox/RewardRow/CoinBox"]
+texture_filter = 1
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("7_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CoinsRewardLabel" type="Label" parent="ResultModal/ResultCard/ResultVBox/RewardRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.38, 0.08, 1)
+theme_override_font_sizes/font_size = 15
+text = "18 c"
+
+[node name="XpRewardLabel" type="Label" parent="ResultModal/ResultCard/ResultVBox/RewardRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.48, 0.2, 1)
+theme_override_font_sizes/font_size = 15
+text = "+16 XP"
+
+[node name="ContinueHint" type="Label" parent="ResultModal/ResultCard/ResultVBox"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Tap anywhere to continue"
+horizontal_alignment = 1
+
+[node name="BiomeModal" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.06, 0.05, 0.72)
+
+[node name="BiomeCard" type="PanelContainer" parent="BiomeModal"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -185.0
+offset_right = 160.0
+offset_bottom = 185.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BiomeVBox" type="VBoxContainer" parent="BiomeModal/BiomeCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BiomeTitle" type="Label" parent="BiomeModal/BiomeCard/BiomeVBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "Choose Fishing Spot"
+horizontal_alignment = 1
+
+[node name="BiomeScroll" type="ScrollContainer" parent="BiomeModal/BiomeCard/BiomeVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="BiomeList" type="VBoxContainer" parent="BiomeModal/BiomeCard/BiomeVBox/BiomeScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="CloseBiomeBtn" type="Button" parent="BiomeModal/BiomeCard/BiomeVBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "Close"

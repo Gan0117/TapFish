@@ -1,0 +1,168 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/scenes/settings/settings_scene.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icon_community.png" id="2_comm"]
+
+[node name="SettingsScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="BgRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.22, 0.24, 0.26, 1)
+
+[node name="MainVBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="HeaderPill" type="PanelContainer" parent="MainVBox"]
+layout_mode = 2
+theme_type_variation = &"HudPill"
+
+[node name="Title" type="Label" parent="MainVBox/HeaderPill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.78, 1)
+theme_override_font_sizes/font_size = 15
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="MainVBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="AudioCard" type="PanelContainer" parent="MainVBox/Scroll/Content"]
+layout_mode = 2
+
+[node name="AudioVBox" type="VBoxContainer" parent="MainVBox/Scroll/Content/AudioCard"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="AudioTitle" type="Label" parent="MainVBox/Scroll/Content/AudioCard/AudioVBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "Sound & Feel"
+
+[node name="MusicLabel" type="Label" parent="MainVBox/Scroll/Content/AudioCard/AudioVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Music Volume"
+
+[node name="MusicRow" type="HBoxContainer" parent="MainVBox/Scroll/Content/AudioCard/AudioVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MusicSlider" type="HSlider" parent="MainVBox/Scroll/Content/AudioCard/AudioVBox/MusicRow"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 0.7
+
+[node name="MusicValLabel" type="Label" parent="MainVBox/Scroll/Content/AudioCard/AudioVBox/MusicRow"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "70%"
+horizontal_alignment = 2
+
+[node name="SfxLabel" type="Label" parent="MainVBox/Scroll/Content/AudioCard/AudioVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "SFX Volume"
+
+[node name="SfxRow" type="HBoxContainer" parent="MainVBox/Scroll/Content/AudioCard/AudioVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SfxSlider" type="HSlider" parent="MainVBox/Scroll/Content/AudioCard/AudioVBox/SfxRow"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.05
+value = 0.85
+
+[node name="SfxValLabel" type="Label" parent="MainVBox/Scroll/Content/AudioCard/AudioVBox/SfxRow"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "85%"
+horizontal_alignment = 2
+
+[node name="HapticsToggle" type="CheckButton" parent="MainVBox/Scroll/Content/AudioCard/AudioVBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+button_pressed = true
+theme_override_font_sizes/font_size = 13
+text = "Vibration / Haptics"
+
+[node name="LangCard" type="PanelContainer" parent="MainVBox/Scroll/Content"]
+layout_mode = 2
+
+[node name="LangVBox" type="VBoxContainer" parent="MainVBox/Scroll/Content/LangCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LangTitle" type="Label" parent="MainVBox/Scroll/Content/LangCard/LangVBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "Language"
+
+[node name="LangOpt" type="OptionButton" parent="MainVBox/Scroll/Content/LangCard/LangVBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+
+[node name="ExtrasCard" type="PanelContainer" parent="MainVBox/Scroll/Content"]
+layout_mode = 2
+
+[node name="ExtrasVBox" type="VBoxContainer" parent="MainVBox/Scroll/Content/ExtrasCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ExtrasTitle" type="Label" parent="MainVBox/Scroll/Content/ExtrasCard/ExtrasVBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "Help & Social"
+
+[node name="ReplayTutBtn" type="Button" parent="MainVBox/Scroll/Content/ExtrasCard/ExtrasVBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 13
+text = "Replay Fishing Guide"
+
+[node name="CommunityBtn" type="Button" parent="MainVBox/Scroll/Content/ExtrasCard/ExtrasVBox"]
+texture_filter = 1
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Open Community"
+icon = ExtResource("2_comm")
+expand_icon = true

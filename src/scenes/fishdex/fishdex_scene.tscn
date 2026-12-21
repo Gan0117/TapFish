@@ -1,0 +1,98 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/scenes/fishdex/fishdex_scene.gd" id="1_script"]
+
+[node name="FishdexScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="BgRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.24, 0.28, 0.31, 1)
+
+[node name="MainVBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="SummaryCard" type="PanelContainer" parent="MainVBox"]
+layout_mode = 2
+theme_type_variation = &"HudPill"
+
+[node name="SummaryVBox" type="VBoxContainer" parent="MainVBox/SummaryCard"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ProgressLabel" type="Label" parent="MainVBox/SummaryCard/SummaryVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.78, 1)
+theme_override_font_sizes/font_size = 13
+text = "Fishdex: 0 / 22 Discovered"
+horizontal_alignment = 1
+
+[node name="ProgressBar" type="ProgressBar" parent="MainVBox/SummaryCard/SummaryVBox"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+value = 0.0
+show_percentage = false
+
+[node name="FilterRow" type="HBoxContainer" parent="MainVBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SeasonFilter" type="OptionButton" parent="MainVBox/FilterRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+clip_text = true
+
+[node name="BiomeFilter" type="OptionButton" parent="MainVBox/FilterRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+clip_text = true
+
+[node name="RarityFilter" type="OptionButton" parent="MainVBox/FilterRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+clip_text = true
+
+[node name="EmptyLabel" type="Label" parent="MainVBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.88, 0.78, 1)
+theme_override_font_sizes/font_size = 13
+text = "No fish match these filters."
+horizontal_alignment = 1
+
+[node name="DexScroll" type="ScrollContainer" parent="MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="DexList" type="VBoxContainer" parent="MainVBox/DexScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6

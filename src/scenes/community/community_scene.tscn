@@ -1,0 +1,613 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/scenes/community/community_scene.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/icon_coin.png" id="2_coin"]
+[ext_resource type="Texture2D" path="res://assets/art/items/bait_worm.png" id="3_worm"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_linked"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.24, 0.38, 0.26, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.831, 0.631, 0.353, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+anti_aliasing = false
+
+[node name="CommunityScene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="BgRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.20, 0.27, 0.29, 1)
+
+[node name="MainVBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 6
+
+[node name="AccountUnlinkedCard" type="PanelContainer" parent="MainVBox"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="MainVBox/AccountUnlinkedCard"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="NoteLabel" type="Label" parent="MainVBox/AccountUnlinkedCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Offline progress carries over! New fish caught after linking can be traded."
+autowrap_mode = 2
+
+[node name="LinkRow" type="HBoxContainer" parent="MainVBox/AccountUnlinkedCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LinkNameInput" type="LineEdit" parent="MainVBox/AccountUnlinkedCard/VBox/LinkRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+placeholder_text = "Display Name"
+
+[node name="LinkBtn" type="Button" parent="MainVBox/AccountUnlinkedCard/VBox/LinkRow"]
+custom_minimum_size = Vector2(106, 44)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 11
+text = "Link Account"
+
+[node name="AccountLinkedCard" type="PanelContainer" parent="MainVBox"]
+visible = false
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_linked")
+
+[node name="Row" type="HBoxContainer" parent="MainVBox/AccountLinkedCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CodeCol" type="VBoxContainer" parent="MainVBox/AccountLinkedCard/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+
+[node name="FriendCodeLabel" type="Label" parent="MainVBox/AccountLinkedCard/Row/CodeCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.65, 1)
+theme_override_font_sizes/font_size = 13
+text = "Code: TAP-XXXX"
+
+[node name="ModeBadgeLabel" type="Label" parent="MainVBox/AccountLinkedCard/Row/CodeCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.95, 0.86, 1)
+theme_override_font_sizes/font_size = 11
+text = "Mode: Offline Mock"
+
+[node name="CopyCodeBtn" type="Button" parent="MainVBox/AccountLinkedCard/Row"]
+custom_minimum_size = Vector2(68, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Copy"
+
+[node name="TabBar" type="HBoxContainer" parent="MainVBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="FriendsTabBtn" type="Button" parent="MainVBox/TabBar"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+button_pressed = true
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 11
+text = "Friends"
+
+[node name="TradeTabBtn" type="Button" parent="MainVBox/TabBar"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 11
+text = "Trade"
+
+[node name="RanksTabBtn" type="Button" parent="MainVBox/TabBar"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 11
+text = "Ranks"
+
+[node name="BonusTabBtn" type="Button" parent="MainVBox/TabBar"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 11
+text = "Bonus"
+
+[node name="FriendsView" type="VBoxContainer" parent="MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="AddFriendRow" type="HBoxContainer" parent="MainVBox/FriendsView"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="AddCodeInput" type="LineEdit" parent="MainVBox/FriendsView/AddFriendRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+placeholder_text = "e.g. SUNNY-7777"
+
+[node name="AddFriendBtn" type="Button" parent="MainVBox/FriendsView/AddFriendRow"]
+custom_minimum_size = Vector2(68, 44)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 12
+text = "Add"
+
+[node name="FriendsScroll" type="ScrollContainer" parent="MainVBox/FriendsView"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="FriendsList" type="VBoxContainer" parent="MainVBox/FriendsView/FriendsScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="TradeView" type="VBoxContainer" parent="MainVBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="TradeCapPill" type="PanelContainer" parent="MainVBox/TradeView"]
+layout_mode = 2
+theme_type_variation = &"HudPill"
+
+[node name="TradeCapLabel" type="Label" parent="MainVBox/TradeView/TradeCapPill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.72, 1)
+theme_override_font_sizes/font_size = 12
+text = "Trades Today: 0 / 5"
+horizontal_alignment = 1
+
+[node name="TradeScroll" type="ScrollContainer" parent="MainVBox/TradeView"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="TradeContent" type="VBoxContainer" parent="MainVBox/TradeView/TradeScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="ProposeCard" type="PanelContainer" parent="MainVBox/TradeView/TradeScroll/TradeContent"]
+layout_mode = 2
+
+[node name="ProposeVBox" type="VBoxContainer" parent="MainVBox/TradeView/TradeScroll/TradeContent/ProposeCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PropTitle" type="Label" parent="MainVBox/TradeView/TradeScroll/TradeContent/ProposeCard/ProposeVBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "Propose a Trade"
+
+[node name="FriendLbl" type="Label" parent="MainVBox/TradeView/TradeScroll/TradeContent/ProposeCard/ProposeVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Trade With"
+
+[node name="FriendOpt" type="OptionButton" parent="MainVBox/TradeView/TradeScroll/TradeContent/ProposeCard/ProposeVBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="OfferLbl" type="Label" parent="MainVBox/TradeView/TradeScroll/TradeContent/ProposeCard/ProposeVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Your Tradeable Fish"
+
+[node name="OfferOpt" type="OptionButton" parent="MainVBox/TradeView/TradeScroll/TradeContent/ProposeCard/ProposeVBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="NoTradeFishLabel" type="Label" parent="MainVBox/TradeView/TradeScroll/TradeContent/ProposeCard/ProposeVBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.28, 0.14, 1)
+theme_override_font_sizes/font_size = 11
+text = "Catch fish after linking your account to trade!"
+autowrap_mode = 2
+
+[node name="ReqLbl" type="Label" parent="MainVBox/TradeView/TradeScroll/TradeContent/ProposeCard/ProposeVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Request Species & Size"
+
+[node name="ReqRow" type="HBoxContainer" parent="MainVBox/TradeView/TradeScroll/TradeContent/ProposeCard/ProposeVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ReqSpeciesOpt" type="OptionButton" parent="MainVBox/TradeView/TradeScroll/TradeContent/ProposeCard/ProposeVBox/ReqRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+clip_text = true
+
+[node name="ReqSizeOpt" type="OptionButton" parent="MainVBox/TradeView/TradeScroll/TradeContent/ProposeCard/ProposeVBox/ReqRow"]
+custom_minimum_size = Vector2(96, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+
+[node name="ProposeBtn" type="Button" parent="MainVBox/TradeView/TradeScroll/TradeContent/ProposeCard/ProposeVBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 13
+text = "Propose Trade"
+
+[node name="TradesList" type="VBoxContainer" parent="MainVBox/TradeView/TradeScroll/TradeContent"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="RanksView" type="VBoxContainer" parent="MainVBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="ScopeRow" type="HBoxContainer" parent="MainVBox/RanksView"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ScopeGlobalBtn" type="Button" parent="MainVBox/RanksView/ScopeRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+button_pressed = true
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 12
+text = "Global"
+
+[node name="ScopeFriendsBtn" type="Button" parent="MainVBox/RanksView/ScopeRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+theme_type_variation = &"TabButton"
+theme_override_font_sizes/font_size = 12
+text = "Friends"
+
+[node name="MetricOpt" type="OptionButton" parent="MainVBox/RanksView"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+
+[node name="RanksScroll" type="ScrollContainer" parent="MainVBox/RanksView"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="RanksList" type="VBoxContainer" parent="MainVBox/RanksView/RanksScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="BonusView" type="VBoxContainer" parent="MainVBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="AgeStatusPill" type="PanelContainer" parent="MainVBox/BonusView"]
+layout_mode = 2
+theme_type_variation = &"HudPill"
+
+[node name="AgeStatusLabel" type="Label" parent="MainVBox/BonusView/AgeStatusPill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.96, 0.84, 1)
+theme_override_font_sizes/font_size = 11
+text = "Verified 13+ · Optional Rewarded Ads Enabled"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="AdCoinsCard" type="PanelContainer" parent="MainVBox/BonusView"]
+layout_mode = 2
+
+[node name="Row" type="HBoxContainer" parent="MainVBox/BonusView/AdCoinsCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="MainVBox/BonusView/AdCoinsCard/Row"]
+texture_filter = 1
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TextCol" type="VBoxContainer" parent="MainVBox/BonusView/AdCoinsCard/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="MainVBox/BonusView/AdCoinsCard/Row/TextCol"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "+50 Bonus Coins"
+
+[node name="Sub" type="Label" parent="MainVBox/BonusView/AdCoinsCard/Row/TextCol"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Optional short ad preview"
+
+[node name="AdCoinsBtn" type="Button" parent="MainVBox/BonusView/AdCoinsCard/Row"]
+custom_minimum_size = Vector2(92, 46)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 11
+text = "Watch Ad"
+
+[node name="AdBaitCard" type="PanelContainer" parent="MainVBox/BonusView"]
+layout_mode = 2
+
+[node name="Row" type="HBoxContainer" parent="MainVBox/BonusView/AdBaitCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="MainVBox/BonusView/AdBaitCard/Row"]
+texture_filter = 1
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_worm")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TextCol" type="VBoxContainer" parent="MainVBox/BonusView/AdBaitCard/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="MainVBox/BonusView/AdBaitCard/Row/TextCol"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "+3 Worm Bait"
+
+[node name="Sub" type="Label" parent="MainVBox/BonusView/AdBaitCard/Row/TextCol"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Optional short ad preview"
+
+[node name="AdBaitBtn" type="Button" parent="MainVBox/BonusView/AdBaitCard/Row"]
+custom_minimum_size = Vector2(92, 46)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 11
+text = "Watch Ad"
+
+[node name="TradeConfirmModal" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.05, 0.04, 0.78)
+
+[node name="Card" type="PanelContainer" parent="TradeConfirmModal"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -156.0
+offset_top = -140.0
+offset_right = 156.0
+offset_bottom = 140.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="TradeConfirmModal/Card"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Title" type="Label" parent="TradeConfirmModal/Card/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "Confirm Fish Trade"
+horizontal_alignment = 1
+
+[node name="SidesRow" type="HBoxContainer" parent="TradeConfirmModal/Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="GiveCol" type="VBoxContainer" parent="TradeConfirmModal/Card/VBox/SidesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Hdr" type="Label" parent="TradeConfirmModal/Card/VBox/SidesRow/GiveCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.22, 0.14, 1)
+theme_override_font_sizes/font_size = 11
+text = "YOU GIVE"
+horizontal_alignment = 1
+
+[node name="GiveIcon" type="TextureRect" parent="TradeConfirmModal/Card/VBox/SidesRow/GiveCol"]
+texture_filter = 1
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GiveName" type="Label" parent="TradeConfirmModal/Card/VBox/SidesRow/GiveCol"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Carp"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="GiveMeta" type="Label" parent="TradeConfirmModal/Card/VBox/SidesRow/GiveCol"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "COMMON · Small"
+horizontal_alignment = 1
+
+[node name="SwapArrow" type="Label" parent="TradeConfirmModal/Card/VBox/SidesRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "⇄"
+vertical_alignment = 1
+
+[node name="GetCol" type="VBoxContainer" parent="TradeConfirmModal/Card/VBox/SidesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Hdr" type="Label" parent="TradeConfirmModal/Card/VBox/SidesRow/GetCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.18, 0.46, 0.18, 1)
+theme_override_font_sizes/font_size = 11
+text = "YOU GET"
+horizontal_alignment = 1
+
+[node name="GetIcon" type="TextureRect" parent="TradeConfirmModal/Card/VBox/SidesRow/GetCol"]
+texture_filter = 1
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_horizontal = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GetName" type="Label" parent="TradeConfirmModal/Card/VBox/SidesRow/GetCol"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Koi"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="GetMeta" type="Label" parent="TradeConfirmModal/Card/VBox/SidesRow/GetCol"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "RARE · Medium"
+horizontal_alignment = 1
+
+[node name="BtnRow" type="HBoxContainer" parent="TradeConfirmModal/Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="CancelBtn" type="Button" parent="TradeConfirmModal/Card/VBox/BtnRow"]
+custom_minimum_size = Vector2(116, 46)
+layout_mode = 2
+text = "Cancel"
+
+[node name="AcceptBtn" type="Button" parent="TradeConfirmModal/Card/VBox/BtnRow"]
+custom_minimum_size = Vector2(116, 46)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Confirm Swap"
+
+[node name="AdPreviewModal" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.05, 0.04, 0.78)
+
+[node name="Card" type="PanelContainer" parent="AdPreviewModal"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -146.0
+offset_top = -112.0
+offset_right = 146.0
+offset_bottom = 112.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="AdPreviewModal/Card"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Title" type="Label" parent="AdPreviewModal/Card/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "Rewarded Ad Preview"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="AdPreviewModal/Card/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Complete to claim your reward!"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BtnRow" type="HBoxContainer" parent="AdPreviewModal/Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="CancelBtn" type="Button" parent="AdPreviewModal/Card/VBox/BtnRow"]
+custom_minimum_size = Vector2(110, 46)
+layout_mode = 2
+text = "Close"
+
+[node name="ClaimBtn" type="Button" parent="AdPreviewModal/Card/VBox/BtnRow"]
+custom_minimum_size = Vector2(124, 46)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Claim Reward"
