@@ -1,0 +1,31 @@
+{
+	"biomes": [
+		{
+			"id": "biome_pond",
+			"name": "Whispering Pond",
+			"description": "A peaceful sunlit pond surrounded by cattails and willow trees.",
+			"unlocked_default": true,
+			"unlock_level": 1,
+			"unlock_coins": 0,
+			"wait_time_mult": 1.0
+		},
+		{
+			"id": "biome_river",
+			"name": "Mossbrook River",
+			"description": "A brisk freshwater stream teeming with darting trout and salmon.",
+			"unlocked_default": false,
+			"unlock_level": 3,
+			"unlock_coins": 250,
+			"wait_time_mult": 1.05
+		},
+		{
+			"id": "biome_ocean",
+			"name": "Coral Cove",
+			"description": "Deep turquoise saltwater waters hiding prized pelagic trophies.",
+			"unlocked_default": false,
+			"unlock_level": 6,
+			"unlock_coins": 700,
+			"wait_time_mult": 1.15
+		}
+	]
+}

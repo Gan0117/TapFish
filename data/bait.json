@@ -1,0 +1,73 @@
+{
+	"baits": [
+		{
+			"id": "bait_worm",
+			"name": "Garden Worm",
+			"description": "Classic bait that draws quicker bites and slightly rarer fish.",
+			"price": 3,
+			"bite_speed_mult": 1.15,
+			"rarity_bonus": {
+				"rare": 0.03,
+				"legendary": 0.01
+			},
+			"drain_reduction": 0.0,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "bait_cricket",
+			"name": "Chirping Cricket",
+			"description": "Lively bait that excites shy rare species.",
+			"price": 8,
+			"bite_speed_mult": 1.30,
+			"rarity_bonus": {
+				"rare": 0.07,
+				"legendary": 0.02
+			},
+			"drain_reduction": 0.05,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "bait_golden_chum",
+			"name": "Golden Chum",
+			"description": "Fragrant gourmet blend that tempts legendary trophies.",
+			"price": 25,
+			"bite_speed_mult": 1.50,
+			"rarity_bonus": {
+				"rare": 0.14,
+				"legendary": 0.05
+			},
+			"drain_reduction": 0.10,
+			"is_achievement_exclusive": false
+		}
+	],
+	"bobbers": [
+		{
+			"id": "bobber_cork",
+			"name": "Cork Bobber",
+			"description": "A buoyant traditional cork float.",
+			"price": 0,
+			"bite_speed_mult": 1.0,
+			"rarity_bonus": {
+				"rare": 0.0,
+				"legendary": 0.0
+			},
+			"drain_reduction": 0.0,
+			"is_starter": true,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "bobber_feather",
+			"name": "Feather Float",
+			"description": "Sensitive quill bobber that softens catch bar drain.",
+			"price": 180,
+			"bite_speed_mult": 1.12,
+			"rarity_bonus": {
+				"rare": 0.03,
+				"legendary": 0.01
+			},
+			"drain_reduction": 0.12,
+			"is_starter": false,
+			"is_achievement_exclusive": false
+		}
+	]
+}

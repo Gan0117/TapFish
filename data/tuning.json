@@ -1,0 +1,85 @@
+{
+	"base_rarity_rates": {
+		"common": 0.85,
+		"rare": 0.10,
+		"legendary": 0.05
+	},
+	"rarity_caps": {
+		"rare_max": 0.35,
+		"legendary_max": 0.15
+	},
+	"level_rarity_bonus_per_level": {
+		"rare": 0.005,
+		"legendary": 0.002
+	},
+	"pole_luck_legendary_share": 0.35,
+	"cast_quality_rarity_weight": {
+		"rare": 0.08,
+		"legendary": 0.03
+	},
+	"cast_quality_size_weight": {
+		"medium": 0.20,
+		"large": 0.25
+	},
+	"cast_quality_sweet_spot_min": 0.85,
+	"cast_quality_sweet_spot_max": 0.95,
+	"max_level": 50,
+	"xp_curve_base": 85,
+	"xp_curve_exponent": 1.45,
+	"size_base_weights": {
+		"small": 0.55,
+		"medium": 0.33,
+		"large": 0.12
+	},
+	"size_price_multipliers": {
+		"small": 1.0,
+		"medium": 1.5,
+		"large": 2.2
+	},
+	"rarity_price_multipliers": {
+		"common": 1.0,
+		"rare": 2.5,
+		"legendary": 6.0
+	},
+	"size_xp_multipliers": {
+		"small": 1.0,
+		"medium": 1.35,
+		"large": 1.8
+	},
+	"rarity_xp_multipliers": {
+		"common": 1.0,
+		"rare": 2.0,
+		"legendary": 4.0
+	},
+	"size_difficulty_modifiers": {
+		"small": 0.0,
+		"medium": 0.10,
+		"large": 0.22
+	},
+	"fight_difficulty_min": 0.05,
+	"fight_difficulty_max": 1.0,
+	"daily_bonus_multiplier": 2.0,
+	"days_per_season": 7,
+	"minutes_per_ingame_hour": 1.0,
+	"weather_change_hours": 6,
+	"weather_weights": {
+		"sunny": 0.60,
+		"rainy": 0.30,
+		"stormy": 0.10
+	},
+	"bite_wait_min_sec": 1.5,
+	"bite_wait_max_sec": 5.0,
+	"bite_reaction_window_sec": 2.0,
+	"fight_physics": {
+		"gravity": 1.35,
+		"lift_accel": 2.40,
+		"max_velocity": 1.10,
+		"bounce_damping": 0.35,
+		"fill_rate": 0.30,
+		"drain_rate": 0.18,
+		"bar_base_height": 0.26,
+		"start_progress": 0.35,
+		"fish_base_speed": 0.22,
+		"fish_max_speed": 0.85
+	}
+}

@@ -1,0 +1,100 @@
+{
+	"cosmetics": [
+		{
+			"id": "hat_straw",
+			"name": "Straw Sunhat",
+			"slot": "hat",
+			"description": "A breezy woven hat for long afternoons by the pond.",
+			"price": 80,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "hat_bucket",
+			"name": "Bucket Hat",
+			"slot": "hat",
+			"description": "A cozy canvas hat favored by weekend anglers.",
+			"price": 120,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "hat_beanie",
+			"name": "Knit Beanie",
+			"slot": "hat",
+			"description": "Warm wool hat for crisp winter mornings.",
+			"price": 150,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "hat_crown",
+			"name": "Pond Crown",
+			"slot": "hat",
+			"description": "Exclusive badge reward for discovering 10 species.",
+			"price": 0,
+			"is_achievement_exclusive": true
+		},
+		{
+			"id": "outfit_overalls",
+			"name": "Denim Overalls",
+			"slot": "outfit",
+			"description": "Roomy pockets for spare corks and snacks.",
+			"price": 140,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "outfit_raincoat",
+			"name": "Yellow Raincoat",
+			"slot": "outfit",
+			"description": "Bright and waterproof for stormy bites.",
+			"price": 200,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "outfit_sweater",
+			"name": "Cozy Sweater",
+			"slot": "outfit",
+			"description": "Soft knit sweater ideal for evening ripples.",
+			"price": 240,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "outfit_royal_vest",
+			"name": "Royal Vest",
+			"slot": "outfit",
+			"description": "Exclusive badge reward for catching a Legendary fish.",
+			"price": 0,
+			"is_achievement_exclusive": true
+		},
+		{
+			"id": "acc_scarf",
+			"name": "Cozy Scarf",
+			"slot": "accessory",
+			"description": "Hand-knit warmth for crisp autumn mornings.",
+			"price": 90,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "acc_glasses",
+			"name": "Round Spectacles",
+			"slot": "accessory",
+			"description": "Spot every ripple with crystal clarity.",
+			"price": 110,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "acc_backpack",
+			"name": "Tackle Backpack",
+			"slot": "accessory",
+			"description": "Handy satchel stocked with bobbers and snacks.",
+			"price": 180,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "acc_golden_badge",
+			"name": "Golden Badge Pin",
+			"slot": "accessory",
+			"description": "Exclusive badge reward for catching 50 fish.",
+			"price": 0,
+			"is_achievement_exclusive": true
+		}
+	]
+}

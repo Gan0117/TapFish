@@ -1,0 +1,60 @@
+{
+	"avatars": [
+		{
+			"id": "animal_cat",
+			"name": "Calico Cat",
+			"description": "A nimble angler who loves sunny docks.",
+			"price": 0,
+			"is_starter": true,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "animal_dog",
+			"name": "Shiba Pup",
+			"description": "Cheerful companion with boundless patience.",
+			"price": 0,
+			"is_starter": true,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "animal_bear",
+			"name": "Honey Bear",
+			"description": "Gentle giant with a steady grip on the rod.",
+			"price": 0,
+			"is_starter": true,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "animal_frog",
+			"name": "Pond Frog",
+			"description": "Right at home among the lily pads.",
+			"price": 0,
+			"is_starter": true,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "animal_fox",
+			"name": "Red Fox",
+			"description": "Clever caster with an eye for sweet spots.",
+			"price": 0,
+			"is_starter": true,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "animal_otter",
+			"name": "River Otter",
+			"description": "Playful swimmer who knows every current.",
+			"price": 400,
+			"is_starter": false,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "animal_golden_koi_spirit",
+			"name": "Golden Koi Spirit",
+			"description": "Exclusive badge reward for discovering 15 species.",
+			"price": 0,
+			"is_starter": false,
+			"is_achievement_exclusive": true
+		}
+	]
+}

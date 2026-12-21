@@ -1,0 +1,52 @@
+{
+	"poles": [
+		{
+			"id": "pole_wooden",
+			"name": "Wooden Pole",
+			"description": "A humble starter rod carved from willow.",
+			"price": 0,
+			"unlock_level": 1,
+			"catch_bar_size": 1.0,
+			"control": 0.0,
+			"rarity_luck": 0.0,
+			"is_starter": true,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "pole_bamboo",
+			"name": "Bamboo Pole",
+			"description": "Light and flexible, widening your catch bar.",
+			"price": 250,
+			"unlock_level": 2,
+			"catch_bar_size": 1.12,
+			"control": 0.08,
+			"rarity_luck": 0.04,
+			"is_starter": false,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "pole_fiberglass",
+			"name": "Fiberglass Pole",
+			"description": "Smooth tension control for feistier rare catches.",
+			"price": 900,
+			"unlock_level": 4,
+			"catch_bar_size": 1.25,
+			"control": 0.16,
+			"rarity_luck": 0.09,
+			"is_starter": false,
+			"is_achievement_exclusive": false
+		},
+		{
+			"id": "pole_carbon",
+			"name": "Carbon Master Pole",
+			"description": "Precision-balanced rod favored by trophy anglers.",
+			"price": 2500,
+			"unlock_level": 7,
+			"catch_bar_size": 1.38,
+			"control": 0.25,
+			"rarity_luck": 0.15,
+			"is_starter": false,
+			"is_achievement_exclusive": false
+		}
+	]
+}

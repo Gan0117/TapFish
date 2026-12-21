@@ -1,0 +1,151 @@
+{
+	"achievements": [
+		{
+			"id": "ach_first_catch",
+			"name": "First Splash",
+			"description": "Catch your very first fish.",
+			"condition_type": "total_catches",
+			"target": 1,
+			"reward_coins": 50,
+			"reward_badge_id": "badge_first_cast",
+			"reward_item_type": "",
+			"reward_item_id": ""
+		},
+		{
+			"id": "ach_catch_10",
+			"name": "Bucket Filler",
+			"description": "Catch 10 fish in total.",
+			"condition_type": "total_catches",
+			"target": 10,
+			"reward_coins": 40,
+			"reward_badge_id": "badge_bucket_filler",
+			"reward_item_type": "",
+			"reward_item_id": ""
+		},
+		{
+			"id": "ach_catch_50",
+			"name": "Seasoned Angler",
+			"description": "Catch 50 fish in total.",
+			"condition_type": "total_catches",
+			"target": 50,
+			"reward_coins": 150,
+			"reward_badge_id": "badge_seasoned_angler",
+			"reward_item_type": "cosmetic",
+			"reward_item_id": "acc_golden_badge"
+		},
+		{
+			"id": "ach_species_5",
+			"name": "Curious Collector",
+			"description": "Discover 5 unique fish species.",
+			"condition_type": "unique_species",
+			"target": 5,
+			"reward_coins": 50,
+			"reward_badge_id": "badge_curious_collector",
+			"reward_item_type": "",
+			"reward_item_id": ""
+		},
+		{
+			"id": "ach_species_10",
+			"name": "Field Naturalist",
+			"description": "Discover 10 unique fish species.",
+			"condition_type": "unique_species",
+			"target": 10,
+			"reward_coins": 100,
+			"reward_badge_id": "badge_field_naturalist",
+			"reward_item_type": "cosmetic",
+			"reward_item_id": "hat_crown"
+		},
+		{
+			"id": "ach_species_15",
+			"name": "Master Ichthyologist",
+			"description": "Discover 15 unique fish species.",
+			"condition_type": "unique_species",
+			"target": 15,
+			"reward_coins": 200,
+			"reward_badge_id": "badge_master_ichthyologist",
+			"reward_item_type": "avatar",
+			"reward_item_id": "animal_golden_koi_spirit"
+		},
+		{
+			"id": "ach_first_rare",
+			"name": "Glimmer on the Line",
+			"description": "Catch your first Rare fish.",
+			"condition_type": "rare_catches",
+			"target": 1,
+			"reward_coins": 40,
+			"reward_badge_id": "badge_first_rare",
+			"reward_item_type": "",
+			"reward_item_id": ""
+		},
+		{
+			"id": "ach_first_legendary",
+			"name": "Living Myth",
+			"description": "Catch your first Legendary fish.",
+			"condition_type": "legendary_catches",
+			"target": 1,
+			"reward_coins": 150,
+			"reward_badge_id": "badge_first_legendary",
+			"reward_item_type": "cosmetic",
+			"reward_item_id": "outfit_royal_vest"
+		},
+		{
+			"id": "ach_all_sizes_species",
+			"name": "Full Measure",
+			"description": "Catch Small, Medium, and Large of the same species.",
+			"condition_type": "species_all_three_sizes",
+			"target": 1,
+			"reward_coins": 75,
+			"reward_badge_id": "badge_full_measure",
+			"reward_item_type": "",
+			"reward_item_id": ""
+		},
+		{
+			"id": "ach_season_spring",
+			"name": "Spring Chronicle",
+			"description": "Discover all Pond species available in Spring.",
+			"condition_type": "season_completed",
+			"target": 1,
+			"target_season": "spring",
+			"reward_coins": 120,
+			"reward_badge_id": "badge_season_spring",
+			"reward_item_type": "",
+			"reward_item_id": ""
+		},
+		{
+			"id": "ach_season_summer",
+			"name": "Summer Chronicle",
+			"description": "Discover all Pond species available in Summer.",
+			"condition_type": "season_completed",
+			"target": 1,
+			"target_season": "summer",
+			"reward_coins": 120,
+			"reward_badge_id": "badge_season_summer",
+			"reward_item_type": "",
+			"reward_item_id": ""
+		},
+		{
+			"id": "ach_season_autumn",
+			"name": "Autumn Chronicle",
+			"description": "Discover all Pond species available in Autumn.",
+			"condition_type": "season_completed",
+			"target": 1,
+			"target_season": "autumn",
+			"reward_coins": 120,
+			"reward_badge_id": "badge_season_autumn",
+			"reward_item_type": "",
+			"reward_item_id": ""
+		},
+		{
+			"id": "ach_season_winter",
+			"name": "Winter Chronicle",
+			"description": "Discover all Pond species available in Winter.",
+			"condition_type": "season_completed",
+			"target": 1,
+			"target_season": "winter",
+			"reward_coins": 120,
+			"reward_badge_id": "badge_season_winter",
+			"reward_item_type": "",
+			"reward_item_id": ""
+		}
+	]
+}
