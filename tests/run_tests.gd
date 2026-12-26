@@ -1,5 +1,5 @@
 extends SceneTree
-## TapFish Phase 2 End-to-End Automated QA Test Suite (incl. Phase 1a/1b)
+## TapFish v0.6 End-to-End Automated QA Test Suite (incl. Phase 1a/1b/2 & Top-Down Redesign)
 ## Run via:
 ##   Godot_v4.6.2-stable_win64_console.exe --headless --path <repo> --script res://tests/run_tests.gd
 ## Exits with code 0 when all checks pass, code 1 if any check fails.
@@ -34,7 +34,7 @@ func _process(_delta: float) -> bool:
 
 func _run_all_tests() -> void:
 	print("============================================================")
-	print("TapFish Phase 2 End-to-End Automated QA Test Suite")
+	print("TapFish v0.6 End-to-End Automated QA Test Suite")
 	print("Godot Version: %s" % Engine.get_version_info().get("string", "unknown"))
 	print("============================================================")
 
@@ -54,6 +54,29 @@ func _run_all_tests() -> void:
 	_assert_eq(int(content_db.get_pole("pole_fiberglass").get("price", -1)), 900, "Rebalanced pole_fiberglass price == 900c")
 	_assert_eq(int(content_db.get_pole("pole_carbon").get("price", -1)), 2500, "Rebalanced pole_carbon price == 2500c")
 	_assert_eq(int(content_db.get_tuning_value("xp_curve_base", -1)), 85, "Rebalanced tuning.xp_curve_base == 85")
+	_assert_false(content_db.tuning.has("fight_physics"), "data/tuning.json removed legacy 'fight_physics' key")
+	_assert_true(content_db.get_tuning_dict("fight_physics").is_empty(), "content_db.get_tuning_dict('fight_physics') is empty")
+	_assert_approx(float(content_db.get_tuning_value("bite_reaction_window_sec", -1.0)), 2.2, 0.0001, "tuning.bite_reaction_window_sec == 2.2")
+	var cast_phys: Dictionary = content_db.get_tuning_dict("cast_physics")
+	_assert_false(cast_phys.is_empty(), "tuning.cast_physics dict exists")
+	_assert_approx(float(cast_phys.get("cast_damping", -1.0)), 2.10, 0.0001, "cast_physics.cast_damping == 2.10 (50% of legacy 4.20)")
+	_assert_approx(float(cast_phys.get("charge_accel", -1.0)), 2.85, 0.0001, "cast_physics.charge_accel == 2.85")
+	_assert_approx(float(cast_phys.get("max_charge_vel", -1.0)), 1.05, 0.0001, "cast_physics.max_charge_vel == 1.05")
+	_assert_approx(float(cast_phys.get("bounce_damping", -1.0)), 0.25, 0.0001, "cast_physics.bounce_damping == 0.25")
+	_assert_true(float(cast_phys.get("cast_distance_min_px", 999.0)) < float(cast_phys.get("cast_distance_max_px", 0.0)), "cast_physics.cast_distance_min_px < cast_distance_max_px")
+	_assert_approx(float(cast_phys.get("walk_in_duration_sec", 0.0)), 1.80, 0.0001, "cast_physics.walk_in_duration_sec == 1.80 (50% slower walk-in)")
+	_assert_true(float(cast_phys.get("cast_throw_duration_sec", 0.0)) > 0.0, "cast_physics.cast_throw_duration_sec > 0")
+	var bh_cfg: Dictionary = content_db.get_tuning_dict("bumper_harvest")
+	_assert_false(bh_cfg.is_empty(), "tuning.bumper_harvest dict exists")
+	_assert_true(bool(bh_cfg.get("enabled", false)), "bumper_harvest.enabled == true")
+	_assert_eq(int(bh_cfg.get("cycle_days", -1)), 7, "bumper_harvest.cycle_days == 7")
+	_assert_eq(int(bh_cfg.get("active_day", -1)), 7, "bumper_harvest.active_day == 7")
+	_assert_eq(int(bh_cfg.get("start_hour", -1)), 6, "bumper_harvest.start_hour == 6")
+	_assert_eq(int(bh_cfg.get("duration_hours", -1)), 12, "bumper_harvest.duration_hours == 12")
+	var bh_rates: Dictionary = bh_cfg.get("base_rarity_rates", {}) if bh_cfg.get("base_rarity_rates", {}) is Dictionary else {}
+	_assert_approx(float(bh_rates.get("common", -1.0)), 0.75, 0.0001, "bumper_harvest.base_rarity_rates.common == 0.75")
+	_assert_approx(float(bh_rates.get("rare", -1.0)), 0.15, 0.0001, "bumper_harvest.base_rarity_rates.rare == 0.15")
+	_assert_approx(float(bh_rates.get("legendary", -1.0)), 0.10, 0.0001, "bumper_harvest.base_rarity_rates.legendary == 0.10")
 
 	_test_native_sqlite()
 	_test_catch_resolver_and_monte_carlo(content_db)
@@ -63,6 +86,8 @@ func _run_all_tests() -> void:
 	_test_age_gate()
 	_test_phase1b_gameplay_flows()
 	_test_phase2_online_community_and_ads(content_db)
+	_test_v06_contracts_and_assets()
+	_test_v062_bumper_harvest_and_audio(content_db)
 	_test_scenes_and_fishing_state_machine()
 
 	var elapsed_ms: int = Time.get_ticks_msec() - start_ms
@@ -466,7 +491,7 @@ func _test_catch_resolver_and_monte_carlo(content_db: ContentDB) -> void:
 				"base_price": 10,
 			}],
 		},
-		{ "poles": [{ "id": "pole_wooden", "control": 0.0, "catch_bar_size": 1.0, "rarity_luck": 0.0 }] },
+		{ "poles": [{ "id": "pole_wooden", "rarity_luck": 0.0, "bite_window_bonus": 0.0, "bite_speed_mult": 1.0 }] },
 		{ "baits": [], "bobbers": [] },
 		{ "avatars": [] },
 		{ "cosmetics": [] },
@@ -508,46 +533,39 @@ func _test_catch_resolver_and_monte_carlo(content_db: ContentDB) -> void:
 	_assert_true(hi_l_pct > low_l_pct + 0.05, "Large size rate rises significantly with Cast Quality 1.0 vs 0.0")
 	_assert_true(hi_s_pct < low_s_pct - 0.10, "Small size rate drops significantly with Cast Quality 1.0 vs 0.0")
 
-	# Fight difficulty increases with size and decreases with better pole control
-	var carp_diff: float = float(content_db.get_fish("fish_carp").get("difficulty", 0.18))
-	var size_mods: Dictionary = content_db.get_tuning_dict("size_difficulty_modifiers")
-	var wood_ctrl: float = float(content_db.get_pole("pole_wooden").get("control", 0.0))
-	var carbon_ctrl: float = float(content_db.get_pole("pole_carbon").get("control", 0.25))
-	var diff_min: float = float(content_db.get_tuning_value("fight_difficulty_min", 0.05))
-	var diff_max: float = float(content_db.get_tuning_value("fight_difficulty_max", 1.0))
+	# v0.6 Cast distance scaling & clamping
+	var dist_min: float = resolver.compute_cast_distance_px(0.0)
+	var dist_mid: float = resolver.compute_cast_distance_px(0.5)
+	var dist_max: float = resolver.compute_cast_distance_px(1.0)
+	_assert_true(dist_max > dist_min, "compute_cast_distance_px(1.0) > compute_cast_distance_px(0.0) (%.1f > %.1f)" % [dist_max, dist_min])
+	_assert_true(dist_mid > dist_min and dist_mid < dist_max, "compute_cast_distance_px(0.5) lies between min and max")
+	_assert_approx(resolver.compute_cast_distance_px(-0.5), dist_min, 0.0001, "compute_cast_distance_px clamps negative input to 0.0")
+	_assert_approx(resolver.compute_cast_distance_px(1.5), dist_max, 0.0001, "compute_cast_distance_px clamps >1.0 input to 1.0")
 
-	var seen_wood_by_size: Dictionary = {}
-	var seen_carbon_by_size: Dictionary = {}
-	var diff_rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	diff_rng.seed = 4242
-	for _i: int in range(300):
-		var rw: Dictionary = resolver.resolve_catch("biome_pond", "spring", "morning", "sunny", "pole_wooden", "", "bobber_cork", 1, 0.5, diff_rng)
-		var sp_id: String = String(rw["species_id"])
-		var sz: String = String(rw["size"])
-		if sp_id == "fish_carp" and not seen_wood_by_size.has(sz):
-			seen_wood_by_size[sz] = float(rw["fight_difficulty"])
-			var expected_w: float = clampf(carp_diff + float(size_mods.get(sz, 0.0)) - wood_ctrl, diff_min, diff_max)
-			_assert_approx(float(rw["fight_difficulty"]), expected_w, 0.0001, "fish_carp (%s) wood pole difficulty matches formula" % sz)
-	diff_rng.seed = 4242
-	for _i: int in range(300):
-		var rc: Dictionary = resolver.resolve_catch("biome_pond", "spring", "morning", "sunny", "pole_carbon", "", "bobber_cork", 1, 0.5, diff_rng)
-		var sp_id2: String = String(rc["species_id"])
-		var sz2: String = String(rc["size"])
-		if sp_id2 == "fish_carp" and not seen_carbon_by_size.has(sz2):
-			seen_carbon_by_size[sz2] = float(rc["fight_difficulty"])
-			var expected_c: float = clampf(carp_diff + float(size_mods.get(sz2, 0.0)) - carbon_ctrl, diff_min, diff_max)
-			_assert_approx(float(rc["fight_difficulty"]), expected_c, 0.0001, "fish_carp (%s) carbon pole difficulty matches formula" % sz2)
+	# v0.6 Bite reaction window scaling (pole, bait, bobber)
+	var win_wood: float = resolver.compute_bite_reaction_window("pole_wooden", "", "bobber_cork")
+	var win_carbon: float = resolver.compute_bite_reaction_window("pole_carbon", "", "bobber_cork")
+	var win_bait: float = resolver.compute_bite_reaction_window("pole_wooden", "bait_golden_chum", "bobber_cork")
+	var win_bobber: float = resolver.compute_bite_reaction_window("pole_wooden", "", "bobber_feather")
+	var win_all: float = resolver.compute_bite_reaction_window("pole_carbon", "bait_golden_chum", "bobber_feather")
+	_assert_approx(win_wood, 2.2, 0.0001, "Starter bite reaction window == 2.2s")
+	_assert_true(win_carbon > win_wood, "Better pole widens bite reaction window (carbon %.2fs > wooden %.2fs)" % [win_carbon, win_wood])
+	_assert_true(win_bait > win_wood, "Better bait widens bite reaction window (golden_chum %.2fs > none %.2fs)" % [win_bait, win_wood])
+	_assert_true(win_bobber > win_wood, "Better bobber widens bite reaction window (feather %.2fs > cork %.2fs)" % [win_bobber, win_wood])
+	_assert_approx(win_all, 4.05, 0.0001, "Combined gear bite reaction window == 4.05s (2.2 + 1.10 + 0.30 + 0.45)")
 
-	if seen_wood_by_size.has("small") and seen_wood_by_size.has("medium") and seen_wood_by_size.has("large"):
-		_assert_true(float(seen_wood_by_size["small"]) < float(seen_wood_by_size["medium"]), "Fight difficulty: small < medium (wood pole)")
-		_assert_true(float(seen_wood_by_size["medium"]) < float(seen_wood_by_size["large"]), "Fight difficulty: medium < large (wood pole)")
-	else:
-		_assert_true(false, "Sampled fish_carp in all 3 sizes for difficulty test")
-
-	if seen_wood_by_size.has("large") and seen_carbon_by_size.has("large"):
-		_assert_true(float(seen_carbon_by_size["large"]) < float(seen_wood_by_size["large"]), "Fight difficulty decreases with better pole control (carbon < wood)")
-	else:
-		_assert_true(false, "Sampled large fish_carp with both wood and carbon poles")
+	# v0.6 resolve_catch payload includes bite_reaction_window & omits legacy fight keys
+	var v6_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	v6_rng.seed = 4242
+	var v6_catch: Dictionary = resolver.resolve_catch(
+		"biome_pond", "spring", "morning", "sunny",
+		"pole_carbon", "bait_golden_chum", "bobber_feather", 5, 0.85, v6_rng
+	)
+	_assert_true(v6_catch.has("bite_reaction_window"), "resolve_catch payload includes 'bite_reaction_window'")
+	_assert_approx(float(v6_catch.get("bite_reaction_window", -1.0)), win_all, 0.0001, "resolve_catch.bite_reaction_window matches compute_bite_reaction_window")
+	_assert_false(v6_catch.has("fight_difficulty"), "resolve_catch omits removed 'fight_difficulty' key")
+	_assert_false(v6_catch.has("catch_bar_size"), "resolve_catch omits removed 'catch_bar_size' key")
+	_assert_false(v6_catch.has("drain_reduction"), "resolve_catch omits removed 'drain_reduction' key")
 
 	# Cast quality sweet spot check
 	_assert_approx(resolver.compute_cast_quality(0.90), 1.0, 0.0001, "Cast quality in sweet spot (0.90) == 1.0")
@@ -565,7 +583,7 @@ func _test_catch_resolver_and_monte_carlo(content_db: ContentDB) -> void:
 	_assert_eq(xp_state.level, 50, "PlayerState.add_xp caps level at max_level (50)")
 	_assert_eq(xp_state.xp, 0, "PlayerState.add_xp zeroes overflow XP at max_level")
 
-	# Bite wait time speed multiplier check
+	# Bite wait time speed multiplier check (bait/bobber & pole)
 	var w_rng_a: RandomNumberGenerator = RandomNumberGenerator.new()
 	w_rng_a.seed = 555
 	var w_rng_b: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -574,6 +592,14 @@ func _test_catch_resolver_and_monte_carlo(content_db: ContentDB) -> void:
 	var wait_chum: float = resolver.compute_bite_wait_time("biome_pond", "bait_golden_chum", "bobber_feather", w_rng_b)
 	_assert_true(wait_chum < wait_plain, "Better bait+bobber reduces bite wait time (%.2fs < %.2fs)" % [wait_chum, wait_plain])
 	_assert_true(wait_chum >= 0.5, "Bite wait time respects >= 0.5s floor")
+
+	var p_rng_a: RandomNumberGenerator = RandomNumberGenerator.new()
+	p_rng_a.seed = 888
+	var p_rng_b: RandomNumberGenerator = RandomNumberGenerator.new()
+	p_rng_b.seed = 888
+	var wait_wood: float = resolver.compute_bite_wait_time("biome_pond", "", "bobber_cork", p_rng_a, "pole_wooden")
+	var wait_carbon: float = resolver.compute_bite_wait_time("biome_pond", "", "bobber_cork", p_rng_b, "pole_carbon")
+	_assert_true(wait_carbon < wait_wood, "Better pole speeds up bite wait time (carbon %.2fs < wooden %.2fs)" % [wait_carbon, wait_wood])
 
 
 # ---------------------------------------------------------------------------
@@ -794,6 +820,36 @@ func _test_world_clock(content_db: ContentDB) -> void:
 	clock.set_state_direct("winter", 7, 23, 0.0, "sunny")
 	clock.advance(60.0)
 	_assert_eq(clock.get_season(), "spring", "Season wraps from winter -> spring")
+
+	# v0.6.2 Bumper Harvest schedule & transitions
+	clock.set_state_direct("spring", 1, 12, 0.0, "sunny")
+	_assert_false(clock.is_bumper_harvest(), "Bumper Harvest inactive on Day 1 12:00")
+	_assert_approx(clock.get_bumper_harvest_minutes_left(), 0.0, 0.0001, "Bumper Harvest minutes left == 0.0 when inactive")
+	clock.set_state_direct("spring", 6, 12, 0.0, "sunny")
+	_assert_false(clock.is_bumper_harvest(), "Bumper Harvest inactive on Day 6 12:00")
+	clock.set_state_direct("spring", 7, 5, 59.0, "sunny")
+	_assert_false(clock.is_bumper_harvest(), "Bumper Harvest inactive on Day 7 05:59")
+	clock.set_state_direct("spring", 7, 6, 0.0, "sunny")
+	_assert_true(clock.is_bumper_harvest(), "Bumper Harvest active on Day 7 06:00")
+	_assert_approx(clock.get_bumper_harvest_minutes_left(), 12.0, 0.001, "Bumper Harvest minutes left == 12.0 at Day 7 06:00")
+	clock.set_state_direct("spring", 7, 12, 0.0, "sunny")
+	_assert_true(clock.is_bumper_harvest(), "Bumper Harvest active on Day 7 12:00")
+	_assert_approx(clock.get_bumper_harvest_minutes_left(), 6.0, 0.001, "Bumper Harvest minutes left == 6.0 at Day 7 12:00")
+	clock.set_state_direct("spring", 7, 17, 59.0, "sunny")
+	_assert_true(clock.is_bumper_harvest(), "Bumper Harvest active on Day 7 17:59")
+	clock.set_state_direct("spring", 7, 18, 0.0, "sunny")
+	_assert_false(clock.is_bumper_harvest(), "Bumper Harvest inactive on Day 7 18:00")
+
+	clock.set_state_direct("spring", 7, 5, 59.0, "sunny")
+	var bh_start_res: Dictionary = clock.advance(1.5) # crosses 05:59 -> 06:00
+	_assert_true(bool(bh_start_res.get("bumper_harvest_changed", false)), "Crossing Day 7 05:59 -> 06:00 sets bumper_harvest_changed == true")
+	_assert_true(clock.is_bumper_harvest(), "WorldClock enters Bumper Harvest at 06:00")
+
+	clock.set_state_direct("spring", 7, 6, 0.0, "sunny")
+	var bh_end_res: Dictionary = clock.advance(720.0) # 12 real minutes -> 18:00
+	_assert_eq(clock.hour, 18, "Advancing 720s from Day 7 06:00 lands at hour 18")
+	_assert_true(bool(bh_end_res.get("bumper_harvest_changed", false)), "Crossing Day 7 06:00 -> 18:00 sets bumper_harvest_changed == true")
+	_assert_false(clock.is_bumper_harvest(), "WorldClock exits Bumper Harvest at 18:00")
 
 	var rng_a: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng_a.seed = 9001
@@ -1173,12 +1229,168 @@ func _test_phase2_online_community_and_ads(content_db: ContentDB) -> void:
 
 
 # ---------------------------------------------------------------------------
-# 9. Scene Load & Phase 2 Smoke Tests (All Scenes + 6 Main Tabs)
+# 9. v0.6 API Contracts & Top-Down Pixel Art Asset Checks
+# ---------------------------------------------------------------------------
+func _test_v06_contracts_and_assets() -> void:
+	_begin_group("v0.6 Contracts & Top-Down Assets [EventBus / AppContainer / Art]")
+
+	var eb: Node = root.get_node_or_null("EventBus")
+	_assert_true(eb != null, "EventBus autoload present")
+	if eb != null:
+		_assert_false(eb.has_signal("fight_started"), "EventBus removed legacy 'fight_started' signal")
+
+	var app: Node = root.get_node_or_null("AppContainer")
+	_assert_true(app != null, "AppContainer autoload present")
+	if app != null:
+		_assert_false(app.has_method("fail_fight"), "AppContainer removed legacy 'fail_fight' method")
+		_assert_true(app.has_method("get_bite_wait_time"), "AppContainer exposes get_bite_wait_time()")
+		_assert_true(app.has_method("get_bite_reaction_window"), "AppContainer exposes get_bite_reaction_window()")
+		_assert_true(app.has_method("get_cast_distance_px"), "AppContainer exposes get_cast_distance_px()")
+
+	# All 3 top-down biome textures
+	var biomes: Array[String] = [
+		"res://assets/art/biomes/biome_pond.png",
+		"res://assets/art/biomes/biome_river.png",
+		"res://assets/art/biomes/biome_ocean.png",
+	]
+	for b_path: String in biomes:
+		_assert_true(FileAccess.file_exists(b_path), "Top-down biome asset exists: %s" % b_path)
+		_assert_true(ResourceLoader.exists(b_path), "Top-down biome asset imported: %s" % b_path)
+
+	# Required v0.6 UI sprites
+	var ui_assets: Array[String] = [
+		"res://assets/art/ui/icon_menu.png",
+		"res://assets/art/ui/fish_shadow.png",
+		"res://assets/art/ui/rod_topdown.png",
+	]
+	for u_path: String in ui_assets:
+		_assert_true(FileAccess.file_exists(u_path), "v0.6 UI asset exists: %s" % u_path)
+		_assert_true(ResourceLoader.exists(u_path), "v0.6 UI asset imported: %s" % u_path)
+
+	# All 7 species x 4 poses = 28 top-down avatar PNGs
+	var species: Array[String] = [
+		"animal_bear",
+		"animal_cat",
+		"animal_dog",
+		"animal_fox",
+		"animal_frog",
+		"animal_golden_koi_spirit",
+		"animal_otter",
+	]
+	var poses: Array[String] = ["idle", "walk_1", "walk_2", "cast"]
+	var avatar_found: int = 0
+	for sp: String in species:
+		for pose: String in poses:
+			var a_path: String = "res://assets/art/avatars_topdown/%s_%s.png" % [sp, pose]
+			if FileAccess.file_exists(a_path) and ResourceLoader.exists(a_path):
+				avatar_found += 1
+			else:
+				print("  [MISS] %s" % a_path)
+	_assert_eq(avatar_found, 28, "All 7 species x 4 poses (28 PNGs) exist & imported in avatars_topdown/")
+
+	# 12 back-facing cosmetic overlays
+	var cosmetics: Array[String] = [
+		"acc_backpack", "acc_glasses", "acc_golden_badge", "acc_scarf",
+		"hat_beanie", "hat_bucket", "hat_crown", "hat_straw",
+		"outfit_overalls", "outfit_raincoat", "outfit_royal_vest", "outfit_sweater",
+	]
+	var cos_found: int = 0
+	for c_id: String in cosmetics:
+		var c_path: String = "res://assets/art/avatars_topdown/%s.png" % c_id
+		if FileAccess.file_exists(c_path) and ResourceLoader.exists(c_path):
+			cos_found += 1
+		else:
+			print("  [MISS] %s" % c_path)
+	_assert_eq(cos_found, 12, "All 12 back-facing cosmetic overlays exist & imported in avatars_topdown/")
+
+
+# ---------------------------------------------------------------------------
+# 9b. v0.6.2 Bumper Harvest 50k Monte Carlo & Hyper Audio Switching
+# ---------------------------------------------------------------------------
+func _test_v062_bumper_harvest_and_audio(content_db: ContentDB) -> void:
+	_begin_group("v0.6.2 Bumper Harvest 50k Monte Carlo & Hyper Audio")
+
+	var bh_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	bh_rng.seed = 20260620
+	var resolver: CatchResolver = CatchResolver.new(content_db, bh_rng)
+
+	var bh_rates: Dictionary = resolver.compute_rarity_rates("pole_wooden", "", "bobber_cork", 1, 0.0, true)
+	_assert_approx(float(bh_rates.get("common", 0.0)), 0.75, 0.0001, "Bumper Harvest formula common == 0.75")
+	_assert_approx(float(bh_rates.get("rare", 0.0)), 0.15, 0.0001, "Bumper Harvest formula rare == 0.15")
+	_assert_approx(float(bh_rates.get("legendary", 0.0)), 0.10, 0.0001, "Bumper Harvest formula legendary == 0.10")
+
+	var bh_sim_count: int = 50000
+	var bh_counts: Dictionary = { "common": 0, "rare": 0, "legendary": 0 }
+	var flag_ok: bool = true
+	for _i: int in range(bh_sim_count):
+		var c: Dictionary = resolver.resolve_catch(
+			"biome_pond", "spring", "morning", "sunny",
+			"pole_wooden", "", "bobber_cork", 1, 0.0, bh_rng, true
+		)
+		var rar: String = String(c.get("rarity", ""))
+		bh_counts[rar] = int(bh_counts.get(rar, 0)) + 1
+		if not bool(c.get("is_bumper_harvest", false)):
+			flag_ok = false
+
+	var c_pct: float = float(bh_counts["common"]) / float(bh_sim_count)
+	var r_pct: float = float(bh_counts["rare"]) / float(bh_sim_count)
+	var l_pct: float = float(bh_counts["legendary"]) / float(bh_sim_count)
+	print("  [SIM] Bumper Harvest %d catches (seed=20260620): Common=%.3f%% (%d) | Rare=%.3f%% (%d) | Legendary=%.3f%% (%d)" % [
+		bh_sim_count,
+		c_pct * 100.0, int(bh_counts["common"]),
+		r_pct * 100.0, int(bh_counts["rare"]),
+		l_pct * 100.0, int(bh_counts["legendary"]),
+	])
+	_assert_true(flag_ok, "All 50k Bumper Harvest catches set is_bumper_harvest == true")
+	_assert_approx(c_pct, 0.75, 0.01, "Bumper Harvest Common within 75% +/-1%")
+	_assert_approx(r_pct, 0.15, 0.01, "Bumper Harvest Rare within 15% +/-1%")
+	_assert_approx(l_pct, 0.10, 0.01, "Bumper Harvest Legendary within 10% +/-1%")
+
+	# Hyper Music Asset & AudioManager Switching
+	var bh_audio_path: String = "res://assets/audio/bgm_bumper_harvest.wav"
+	_assert_true(FileAccess.file_exists(bh_audio_path), "Bumper Harvest BGM file exists: %s" % bh_audio_path)
+	var bh_stream: Resource = load(bh_audio_path)
+	_assert_true(bh_stream is AudioStreamWAV, "bgm_bumper_harvest.wav loads as AudioStreamWAV")
+
+	var am_script: Script = load("res://src/scenes/audio/audio_manager.gd") as Script
+	_assert_true(am_script != null, "AudioManager script loaded")
+	if am_script != null:
+		var am: Node = am_script.new() as Node
+		root.add_child(am)
+		var cozy_s: Variant = am.get("_cozy_bgm_stream")
+		var harvest_s: Variant = am.get("_harvest_bgm_stream")
+		var player: AudioStreamPlayer = am.get("_bgm_player") as AudioStreamPlayer
+		_assert_true(cozy_s != null, "AudioManager loaded _cozy_bgm_stream")
+		_assert_true(harvest_s != null, "AudioManager loaded _harvest_bgm_stream")
+		_assert_true(player != null, "AudioManager initialized _bgm_player")
+		am.call("set_bumper_harvest_music", true)
+		_assert_eq(player.stream if player != null else null, harvest_s, "set_bumper_harvest_music(true) switches stream to harvest BGM")
+		am.call("set_bumper_harvest_music", false)
+		_assert_eq(player.stream if player != null else null, cozy_s, "set_bumper_harvest_music(false) switches stream back to cozy BGM")
+		root.remove_child(am)
+		am.free()
+
+
+# ---------------------------------------------------------------------------
+# 10. Scene Load & v0.6 Top-Down Behavior / Sketch HUD Smoke Tests
 # ---------------------------------------------------------------------------
 func _test_scenes_and_fishing_state_machine() -> void:
-	_begin_group("Scene Load & Phase 2 Smoke Tests [FR-FISH / FR-UX / FR-AGE / FR-COM]")
+	_begin_group("Scene Load & v0.6 Top-Down / Sketch HUD Tests [FR-FISH / FR-UX / FR-AGE / FR-COM]")
 
-	# Standalone FishingScene load & pause/resume test
+	var app: Node = root.get_node_or_null("AppContainer")
+	var orig_repo: Variant = app.get("repository") if app != null else null
+	var orig_state: Variant = app.get("player_state") if app != null else null
+	var orig_clock: Variant = app.get("world_clock") if app != null else null
+	var orig_online: Variant = app.get("online_service") if app != null else null
+	var orig_ad: Variant = app.get("ad_service") if app != null else null
+
+	_cleanup_db_files(TEST_FLOWS_DB_PATH)
+	var scene_repo: SQLiteRepository = null
+	if app != null:
+		scene_repo = SQLiteRepository.new(TEST_FLOWS_DB_PATH, TEST_FALLBACK_PATH)
+		app.call("initialize_services", scene_repo, 202606)
+
+	# Standalone FishingScene load & v0.6 top-down behavior tests
 	var fishing_packed: PackedScene = load("res://src/scenes/fishing/fishing_scene.tscn") as PackedScene
 	_assert_true(fishing_packed != null, "fishing_scene.tscn loaded as PackedScene")
 	if fishing_packed != null:
@@ -1189,24 +1401,152 @@ func _test_scenes_and_fishing_state_machine() -> void:
 		_assert_true(fs_script != null, "FishingScene script attached cleanly")
 		if fs_script != null:
 			_assert_true(fs.has_method("_physics_process"), "FishingScene implements _physics_process (FR-FISH-015)")
-			_assert_eq(int(fs.get("state")), 0, "FishingScene boots into IDLE state (enum=0)")
-			var fs_props: Array[String] = [
-				"fishing_line", "ripple_effect", "lower_touch_zone", "quick_equip_btn",
-				"pause_overlay", "resume_btn", "result_modal", "result_dismiss_btn",
-			]
-			for prop: String in fs_props:
-				_assert_true(fs.get(prop) != null, "FishingScene.%s != null" % prop)
+			_assert_approx(float(fs.get("_cast_damping")), 2.10, 0.0001, "FishingScene loads _cast_damping == 2.10")
+			_assert_approx(float(fs.get("_walk_in_duration")), 1.80, 0.0001, "FishingScene loads _walk_in_duration == 1.80")
+			_assert_approx(float(fs.get("WALK_FRAME_INTERVAL")), 0.28, 0.0001, "FishingScene.WALK_FRAME_INTERVAL == 0.28")
+			_assert_eq(int(fs.get("state")), 1, "FishingScene boots into IDLE state (enum=1)")
+			_assert_true(fs.get_node_or_null("FightGaugePanel") == null, "FishingScene has NO FightGaugePanel UI")
+			_assert_false(fs.has_method("_win_fight"), "FishingScene has NO legacy _win_fight method")
 
-			fs.set("state", 4) # FishingState.FIGHTING
-			fs.call("set_view_active", false)
-			_assert_true(bool(fs.get("_is_fight_paused")), "Switching away during FIGHTING pauses the fight (FR-FISH-016)")
-			_assert_true((fs.get("pause_overlay") as CanvasItem).visible, "Pause overlay becomes visible on fight pause")
+			var fs_props: Array[String] = [
+				"biome_bg", "ambient_fish_layer", "time_tint", "weather_particles", "storm_flash",
+				"ripple_effect", "fishing_line", "bobber_sprite", "alert_bang", "avatar_container",
+				"rod_sprite", "layer_base", "layer_outfit", "layer_accessory", "layer_hat", "caught_fish_sprite",
+				"lower_touch_zone", "action_hint_panel", "action_hint_label", "quick_equip_btn",
+				"pole_icon", "pole_label", "bait_icon", "bait_label", "harvest_badge", "harvest_label", "status_banner", "status_label",
+				"cast_meter_panel", "cast_track", "sweet_spot_band", "cast_fill", "cast_marker",
+				"result_modal", "result_dismiss_btn", "result_card", "legendary_banner", "legendary_glow",
+				"badge_row", "result_fish_sprite", "result_name_label", "result_rarity_pill",
+				"result_rarity_label", "result_size_label", "result_coins_label", "result_xp_label",
+				"biome_modal", "biome_list", "biome_close_btn",
+			]
+			var null_fs_props: int = 0
+			for prop: String in fs_props:
+				if fs.get(prop) == null:
+					null_fs_props += 1
+					print("  [NULL] FishingScene.%s" % prop)
+			_assert_eq(null_fs_props, 0, "FishingScene has zero null @onready refs (%d checked)" % fs_props.size())
+
+			# play_walk_in() enters WALKING_IN (0) below pier edge (y > 344)
+			fs.call("play_walk_in")
+			_assert_eq(int(fs.get("state")), 0, "play_walk_in() enters FishingState.WALKING_IN (0)")
+			var avatar_node: Control = fs.get("avatar_container") as Control
+			_assert_true(avatar_node != null and avatar_node.position.y > 344.0, "play_walk_in() places avatar below pier edge (y=%.1f > 344)" % (avatar_node.position.y if avatar_node != null else -1.0))
+
+			# EventBus.biome_changed triggers WALKING_IN when view is active
+			fs.call("_enter_state", 1) # IDLE
 			fs.call("set_view_active", true)
-			fs.call("_on_resume_pressed")
-			_assert_false(bool(fs.get("_is_fight_paused")), "Resuming clears fight pause flag")
-			fs.set("state", 0)
+			var eb: Node = root.get_node_or_null("EventBus")
+			if eb != null:
+				eb.emit_signal("biome_changed", "biome_pond")
+			_assert_eq(int(fs.get("state")), 0, "EventBus.biome_changed triggers WALKING_IN (0) when view is active")
+
+			# Power-scaled bobber distance: 1.0 lands further upward than 0.2 and >= 86.0
+			fs.call("_enter_state", 1)
+			fs.set("_charge_value", 0.2)
+			fs.call("_finish_cast")
+			var target_low: Vector2 = fs.get("_bobber_target_pos") as Vector2
+			fs.call("_enter_state", 1)
+			fs.set("_charge_value", 1.0)
+			fs.call("_finish_cast")
+			var target_high: Vector2 = fs.get("_bobber_target_pos") as Vector2
+			_assert_true(target_high.y < target_low.y, "Cast power 1.0 lands further upward than 0.2 (y=%.1f < y=%.1f)" % [target_high.y, target_low.y])
+			_assert_true(target_high.y >= 104.0, "Cast power 1.0 target y (%.1f) >= 104.0 (clear of TopHud & StatusBanner)" % target_high.y)
+			_assert_true(target_low.y >= 104.0, "Cast power 0.2 target y (%.1f) >= 104.0" % target_low.y)
+
+			# set_view_active(false) during WAITING resets cleanly to IDLE; pause notification toggles _is_app_paused
+			fs.call("_enter_state", 4) # WAITING
+			fs.call("set_view_active", false)
+			_assert_eq(int(fs.get("state")), 1, "set_view_active(false) during WAITING resets cleanly to IDLE (1)")
+			fs.call("set_view_active", true)
+			fs.call("_notification", NOTIFICATION_APPLICATION_PAUSED)
+			_assert_true(bool(fs.get("_is_app_paused")), "NOTIFICATION_APPLICATION_PAUSED freezes timers (_is_app_paused == true)")
+			fs.call("_notification", NOTIFICATION_APPLICATION_RESUMED)
+			_assert_false(bool(fs.get("_is_app_paused")), "NOTIFICATION_APPLICATION_RESUMED resumes timers (_is_app_paused == false)")
+
+			# v0.6.2 HarvestBadge follows bumper_harvest state & ignores input
+			var h_badge: Control = fs.get("harvest_badge") as Control
+			_assert_true(h_badge != null, "FishingScene.harvest_badge != null")
+			_assert_eq(h_badge.mouse_filter if h_badge != null else -1, Control.MOUSE_FILTER_IGNORE, "harvest_badge ignores mouse input (MOUSE_FILTER_IGNORE)")
+			fs.call("_on_bumper_harvest_changed", false)
+			_assert_false(h_badge != null and h_badge.visible, "harvest_badge hidden when bumper_harvest == false")
+			fs.call("_on_bumper_harvest_changed", true)
+			_assert_true(h_badge != null and h_badge.visible, "harvest_badge visible when bumper_harvest == true")
+			fs.call("_on_bumper_harvest_changed", false)
+
+			# v0.6.1 Top Floating Hint & Press-Anywhere Casting checks
+			var hint_panel: Control = fs.get("action_hint_panel") as Control
+			var status_panel: Control = fs.get("status_banner") as Control
+			var touch_zone: Control = fs.get("lower_touch_zone") as Control
+			var quick_pill: Control = fs.get_node_or_null("QuickEquipPill") as Control
+			_assert_true(hint_panel != null and hint_panel.offset_top < 120.0, "ActionHintPanel positioned at top (offset_top=%.1f < 120)" % (hint_panel.offset_top if hint_panel != null else -1.0))
+			_assert_eq(hint_panel.mouse_filter if hint_panel != null else -1, Control.MOUSE_FILTER_IGNORE, "ActionHintPanel ignores mouse input (MOUSE_FILTER_IGNORE)")
+			_assert_true(status_panel != null and status_panel.offset_top < 120.0, "StatusBanner shares top slot (offset_top=%.1f < 120)" % (status_panel.offset_top if status_panel != null else -1.0))
+			fs.call("_enter_state", 1) # IDLE
+			fs.call("_show_status", "Testing top banner", 1.5)
+			_assert_true(status_panel != null and status_panel.visible, "StatusBanner becomes visible on _show_status()")
+			_assert_false(hint_panel != null and hint_panel.visible, "StatusBanner hides ActionHintPanel while visible")
+			fs.set("_status_timer", 0.0)
+			status_panel.visible = false
+			fs.call("_restore_hint_visibility")
+			_assert_true(hint_panel != null and hint_panel.visible, "ActionHintPanel restores visibility after StatusBanner clears")
+			_assert_eq(touch_zone.mouse_filter if touch_zone != null else -1, Control.MOUSE_FILTER_STOP, "LowerTouchZone captures open-area presses (MOUSE_FILTER_STOP)")
+			_assert_eq(quick_pill.mouse_filter if quick_pill != null else -1, Control.MOUSE_FILTER_STOP, "QuickEquipPill blocks pass-through presses (MOUSE_FILTER_STOP)")
+
+			# Single-tap in BITE (5) transitions to REELING_IN (6) -> RESULT (7) and commits fish immediately
+			if app != null:
+				var ps: PlayerState = app.get("player_state") as PlayerState
+				var inv_before: int = 0
+				for r: Dictionary in ps.inventory:
+					inv_before += int(r.get("count", 0))
+				var bite_payload: Dictionary = {
+					"species_id": "fish_carp",
+					"species_name": "Carp",
+					"rarity": "common",
+					"size": "medium",
+					"bite_reaction_window": 2.2,
+					"cast_quality": 0.9,
+				}
+				fs.set("_active_bite_info", bite_payload)
+				fs.call("_enter_state", 5) # BITE
+				fs.call("_handle_press")
+				var caught_sprite: CanvasItem = fs.get("caught_fish_sprite") as CanvasItem
+				var result_modal_node: CanvasItem = fs.get("result_modal") as CanvasItem
+				_assert_eq(int(fs.get("state")), 6, "Single-tap in BITE (5) transitions to REELING_IN (6)")
+				_assert_true(caught_sprite != null and caught_sprite.visible, "caught_fish_sprite visible during REELING_IN (6)")
+				_assert_false(result_modal_node != null and result_modal_node.visible, "ResultModal remains hidden during REELING_IN (6)")
+				var inv_after: int = 0
+				for r2: Dictionary in ps.inventory:
+					inv_after += int(r2.get("count", 0))
+				_assert_eq(inv_after, inv_before + 1, "Tap-to-catch commits fish into PlayerState.inventory immediately")
+
+				fs.call("_update_reeling_in", 0.70)
+				_assert_eq(int(fs.get("state")), 7, "Advancing _update_reeling_in(0.70) transitions REELING_IN -> RESULT (7)")
+				_assert_false(caught_sprite != null and caught_sprite.visible, "caught_fish_sprite hidden once RESULT (7) opens")
+				_assert_true(result_modal_node != null and result_modal_node.visible, "ResultModal becomes visible on RESULT (7)")
+
+				# Missing bite calls miss_bite() and keeps equipped bait intact (FR-BAIT-003)
+				ps.grant_item("bait", "bait_worm", 2, "market")
+				ps.equip_slot("bait_id", "bait_worm")
+				fs.call("_enter_state", 5) # BITE
+				fs.set("_active_bite_info", bite_payload)
+				fs.call("_on_bite_missed")
+				_assert_eq(int(fs.get("state")), 1, "Missing bite returns FishingScene to IDLE (1)")
+				_assert_eq(ps.get_item_quantity("bait", "bait_worm"), 2, "Missing bite keeps bait intact (FR-BAIT-003)")
+				_assert_eq(String(ps.equipped_loadout.get("bait_id", "")), "bait_worm", "Missing bite keeps bait equipped")
 		root.remove_child(fs)
 		fs.free()
+
+	if scene_repo != null:
+		scene_repo.close()
+	_cleanup_db_files(TEST_FLOWS_DB_PATH)
+	_remove_user_file(TEST_FALLBACK_PATH)
+	if app != null:
+		app.set("repository", orig_repo)
+		app.set("player_state", orig_state)
+		app.set("world_clock", orig_clock)
+		app.set("online_service", orig_online)
+		app.set("ad_service", orig_ad)
 
 	# Phase 1b standalone scene smoke tests
 	_smoke_check_scene(
@@ -1229,6 +1569,24 @@ func _test_scenes_and_fishing_state_machine() -> void:
 		"OnboardingOverlay",
 		["starter_card", "animal_grid", "animal_desc_label", "pick_starter_btn", "tutorial_card", "tut_step_label", "tut_icon", "tut_title_label", "tut_body_label", "tut_next_btn"]
 	)
+
+	# IntroOverlay smoke check & immediate headless completion
+	var intro_packed: PackedScene = load("res://src/scenes/onboarding/intro_overlay.tscn") as PackedScene
+	_assert_true(intro_packed != null, "IntroOverlay loaded (res://src/scenes/onboarding/intro_overlay.tscn)")
+	if intro_packed != null:
+		var intro: Node = intro_packed.instantiate()
+		_assert_true(intro != null, "IntroOverlay instantiated")
+		root.add_child(intro)
+		_assert_true(intro.get_script() != null, "IntroOverlay script attached cleanly")
+		for prop: String in ["content_group", "emblem", "title_label", "subtitle_label"]:
+			_assert_true(intro.get(prop) != null, "IntroOverlay.%s != null" % prop)
+		var finished_box: Array[bool] = [false]
+		intro.connect("intro_finished", func() -> void: finished_box[0] = true)
+		intro.call("play_intro")
+		_assert_true(finished_box[0], "IntroOverlay.play_intro() emits intro_finished immediately in headless mode")
+		_assert_false((intro as CanvasItem).visible, "IntroOverlay hides itself after headless intro_finished")
+		root.remove_child(intro)
+		intro.free()
 	_smoke_check_scene(
 		"res://src/scenes/community/community_scene.tscn",
 		"CommunityScene",
@@ -1254,10 +1612,13 @@ func _test_scenes_and_fishing_state_machine() -> void:
 		if ms_script != null:
 			var ms_props: Array[String] = [
 				"audio_manager", "safe_area",
-				"coins_label", "level_label", "xp_bar", "biome_pill_btn", "time_label", "weather_label",
+				"hud_avatar_icon", "level_label", "biome_pill_btn", "menu_btn",
+				"sub_view_area", "back_bar", "back_to_pier_btn",
+				"menu_drawer_overlay", "drawer_backdrop", "drawer_backdrop_btn", "drawer_panel", "close_drawer_btn",
+				"coins_label", "weather_label", "time_label", "drawer_level_label", "xp_bar",
 				"fishing_scene", "market_scene", "fishdex_scene", "wardrobe_scene", "community_scene", "settings_scene",
 				"fish_nav_btn", "market_nav_btn", "fishdex_nav_btn", "wardrobe_nav_btn", "community_nav_btn", "settings_nav_btn",
-				"toast_panel", "toast_icon", "toast_label", "age_gate_overlay", "onboarding_overlay",
+				"toast_panel", "toast_icon", "toast_label", "age_gate_overlay", "onboarding_overlay", "intro_overlay",
 			]
 			for prop: String in ms_props:
 				_assert_true(ms.get(prop) != null, "MainScene.%s != null" % prop)
@@ -1266,7 +1627,23 @@ func _test_scenes_and_fishing_state_machine() -> void:
 			if nested_fs != null:
 				_assert_true(nested_fs.has_method("_physics_process"), "MainScene.fishing_scene implements _physics_process")
 
-			# Navigate across all 6 Phase 2 tabs
+			# Sketch HUD sliding hamburger menu drawer toggle check
+			var drawer: CanvasItem = ms.get("menu_drawer_overlay") as CanvasItem
+			var drawer_panel_node: Control = ms.get("drawer_panel") as Control
+			_assert_false(bool(ms.get("_is_drawer_open")), "_is_drawer_open starts false")
+			_assert_true(drawer != null and not drawer.visible, "menu_drawer_overlay starts hidden")
+			ms.call("_toggle_menu_drawer")
+			_assert_true(bool(ms.get("_is_drawer_open")), "_toggle_menu_drawer() sets _is_drawer_open == true")
+			_assert_true(drawer != null and drawer.visible, "_toggle_menu_drawer() opens menu_drawer_overlay")
+			_assert_approx(drawer_panel_node.offset_left if drawer_panel_node != null else 999.0, -252.0, 0.001, "drawer_panel snaps to offset_left == -252.0 when open (headless)")
+			ms.call("_toggle_menu_drawer")
+			_assert_false(bool(ms.get("_is_drawer_open")), "_toggle_menu_drawer() sets _is_drawer_open == false")
+			_assert_true(drawer != null and not drawer.visible, "_toggle_menu_drawer() closes menu_drawer_overlay")
+			_assert_approx(drawer_panel_node.offset_left if drawer_panel_node != null else 999.0, 0.0, 0.001, "drawer_panel resets to offset_left == 0.0 when closed (headless)")
+
+			# Navigate across all 6 routes + verify exclusivity & back_bar visibility
+			var back_bar_node: CanvasItem = ms.get("back_bar") as CanvasItem
+			var sub_area_node: CanvasItem = ms.get("sub_view_area") as CanvasItem
 			var tab_checks: Array[Array] = [
 				["market", "market_scene"],
 				["fishdex", "fishdex_scene"],
@@ -1281,6 +1658,12 @@ func _test_scenes_and_fishing_state_machine() -> void:
 				ms.call("navigate_to", route)
 				var shown: CanvasItem = ms.get(expected_prop) as CanvasItem
 				_assert_true(shown != null and shown.visible, "navigate_to('%s') shows %s" % [route, expected_prop])
+				if route == "fishing":
+					_assert_false(back_bar_node != null and back_bar_node.visible, "back_bar hidden on 'fishing' route")
+					_assert_false(sub_area_node != null and sub_area_node.visible, "sub_view_area hidden on 'fishing' route")
+				else:
+					_assert_true(back_bar_node != null and back_bar_node.visible, "back_bar visible on '%s' route" % route)
+					_assert_true(sub_area_node != null and sub_area_node.visible, "sub_view_area visible on '%s' route" % route)
 				for other_tc: Array in tab_checks:
 					var other_prop: String = String(other_tc[1])
 					if other_prop == expected_prop:
