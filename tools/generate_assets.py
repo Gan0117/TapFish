@@ -1676,6 +1676,28 @@ def osc_music_box(phase: float) -> float:
     return 0.72 * math.sin(phase) + 0.22 * math.sin(phase * 2.0) + 0.06 * math.sin(phase * 3.0)
 
 
+def osc_pulse(phase: float, duty: float = 0.25) -> float:
+    """Softly band-warmed chiptune pulse wave (duty in 0..1)."""
+    p = (phase / (2.0 * math.pi)) % 1.0
+    raw = 1.0 if p < duty else -1.0
+    # Slight blend with sine keeps high notes lively without harshness
+    return 0.78 * raw + 0.22 * math.sin(phase)
+
+
+def highpass_1p(samples: List[float], cutoff_hz: float) -> List[float]:
+    rc = 1.0 / (2.0 * math.pi * cutoff_hz)
+    dt = 1.0 / SR
+    alpha = rc / (rc + dt)
+    out = [0.0] * len(samples)
+    y = 0.0
+    prev_x = 0.0
+    for i, x in enumerate(samples):
+        y = alpha * (y + x - prev_x)
+        prev_x = x
+        out[i] = y
+    return out
+
+
 def lowpass_1p(samples: List[float], cutoff_hz: float) -> List[float]:
     rc = 1.0 / (2.0 * math.pi * cutoff_hz)
     dt = 1.0 / SR
@@ -1764,6 +1786,158 @@ def generate_all_audio() -> None:
         t = i / xf
         bgm[i] = bgm[i] * t + bgm[n_bgm - xf + i] * (1.0 - t)
     write_wav(AUDIO_DIR / "bgm_cozy_pond.wav", bgm)
+
+    # 1b. bgm_bumper_harvest.wav — hyper upbeat chiptune festival loop (140 BPM, 32 beats = 8 bars)
+    bh_bpm = 140.0
+    bh_beats = 32
+    bh_beat = 60.0 / bh_bpm                 # 0.428571 s/beat
+    bh_dur = bh_beats * bh_beat             # 13.714286 s
+    n_bh = int(round(SR * bh_dur))          # 302400 samples @ 22050 Hz
+    bh = [0.0] * n_bh
+    perc_noise = [0.0] * n_bh
+
+    # Bright joyful C-major progression: C - G - Am - F / F - G - Em - Am - F - G - C turnaround
+    bh_chords = [
+        (0.0,  4.0, [48, 52, 55]),          # C
+        (4.0,  4.0, [43, 47, 50]),          # G
+        (8.0,  4.0, [45, 48, 52]),          # Am
+        (12.0, 4.0, [41, 45, 48]),          # F
+        (16.0, 4.0, [41, 45, 48]),          # F
+        (20.0, 4.0, [43, 47, 50]),          # G
+        (24.0, 2.0, [40, 43, 47]),          # Em
+        (26.0, 2.0, [45, 48, 52]),          # Am
+        (28.0, 1.5, [41, 45, 48]),          # F
+        (29.5, 1.5, [43, 47, 50]),          # G
+        (31.0, 1.0, [43, 47, 50, 53]),      # G7 lift -> resolves cleanly into beat 0 C!
+    ]
+
+    # (a) Punchy bouncing octave bassline (driving 8th notes) + (b) 16th-note sparkling arpeggios
+    for b_start, b_len, chord_midis in bh_chords:
+        root_m = chord_midis[0]
+        eighth_steps = int(round(b_len * 2))
+        for s in range(eighth_steps):
+            sb = b_start + s * 0.5
+            si = int(round(sb * bh_beat * SR))
+            octave_up = 12 if (s % 2 == 1) else 0
+            f = note_freq(root_m - 12 + octave_up)
+            nd = 0.42 * bh_beat
+            nn = int(nd * SR)
+            for k in range(nn):
+                idx = (si + k) % n_bh
+                t = k / SR
+                env = env_ad(t, nd, attack=0.004, decay_pow=2.0)
+                tone = 0.68 * osc_soft_tri(2.0 * math.pi * f * t) + 0.32 * osc_pulse(2.0 * math.pi * f * t, 0.25)
+                bh[idx] += 0.21 * tone * env
+
+        # Sparkling 16th-note arpeggio flourish (chord tones cycling up an octave)
+        arp_notes = [m + 12 for m in chord_midis] + [chord_midis[0] + 24]
+        sixteenth_steps = int(round(b_len * 4))
+        for s in range(sixteenth_steps):
+            sb = b_start + s * 0.25
+            si = int(round(sb * bh_beat * SR))
+            f = note_freq(arp_notes[s % len(arp_notes)])
+            nd = 0.24 * bh_beat
+            nn = int(nd * SR)
+            accent = 1.0 if (s % 4 == 0) else 0.72
+            for k in range(nn):
+                idx = (si + k) % n_bh
+                t = k / SR
+                env = env_ad(t, nd, attack=0.003, decay_pow=2.3)
+                bh[idx] += 0.085 * accent * osc_pulse(2.0 * math.pi * f * t, 0.125) * env
+
+    # (c) Catchy hyper upbeat chiptune square/pulse lead melody (start_beat, midi, dur_beats)
+    bh_melody = [
+        # Bar 1 (C): bouncy rising festival hook!
+        (0.0, 72, 0.5), (0.5, 76, 0.5), (1.0, 79, 0.75), (1.75, 76, 0.25),
+        (2.0, 84, 0.5), (2.5, 81, 0.5), (3.0, 79, 0.5), (3.5, 76, 0.5),
+        # Bar 2 (G): energetic response
+        (4.0, 74, 0.5), (4.5, 79, 0.5), (5.0, 83, 0.75), (5.75, 79, 0.25),
+        (6.0, 81, 0.5), (6.5, 79, 0.5), (7.0, 74, 1.0),
+        # Bar 3 (Am): cheerful leaping bounce
+        (8.0, 76, 0.5), (8.5, 81, 0.5), (9.0, 84, 0.5), (9.5, 83, 0.5),
+        (10.0, 81, 0.5), (10.5, 76, 0.5), (11.0, 79, 0.5), (11.5, 76, 0.5),
+        # Bar 4 (F): joyful cadence lift
+        (12.0, 77, 0.5), (12.5, 81, 0.5), (13.0, 84, 1.0),
+        (14.0, 81, 0.5), (14.5, 79, 0.5), (15.0, 77, 0.5), (15.5, 76, 0.5),
+        # Bar 5 (F): soaring bumper chorus!
+        (16.0, 77, 0.5), (16.5, 81, 0.5), (17.0, 84, 0.75), (17.75, 86, 0.25),
+        (18.0, 88, 0.5), (18.5, 84, 0.5), (19.0, 81, 1.0),
+        # Bar 6 (G): sparkly climbing cascade
+        (20.0, 79, 0.5), (20.5, 83, 0.5), (21.0, 86, 0.75), (21.75, 84, 0.25),
+        (22.0, 83, 0.5), (22.5, 79, 0.5), (23.0, 86, 0.5), (23.5, 83, 0.5),
+        # Bar 7 (Em -> Am): playful dance turn
+        (24.0, 84, 0.5), (24.5, 79, 0.5), (25.0, 76, 0.5), (25.5, 79, 0.5),
+        (26.0, 81, 0.5), (26.5, 84, 0.5), (27.0, 88, 1.0),
+        # Bar 8 (F -> G -> G7 turnaround right back to C!)
+        (28.0, 89, 0.5), (28.5, 84, 0.5), (29.0, 81, 0.5),
+        (29.5, 83, 0.5), (30.0, 86, 0.5), (30.5, 83, 0.5),
+        (31.0, 84, 0.25), (31.25, 86, 0.25), (31.5, 88, 0.25), (31.75, 83, 0.25),
+    ]
+    for b_start, midi, b_len in bh_melody:
+        si = int(round(b_start * bh_beat * SR))
+        nd = b_len * bh_beat * 0.94
+        nn = int(nd * SR)
+        f = note_freq(midi)
+        f_harm = note_freq(midi - 12)
+        for k in range(nn):
+            idx = (si + k) % n_bh
+            t = k / SR
+            vib = 1.0 + (0.004 * math.sin(2.0 * math.pi * 6.5 * t) if b_len >= 0.75 else 0.0)
+            env = env_ad(t, nd, attack=0.005, decay_pow=1.55)
+            lead = 0.22 * osc_pulse(2.0 * math.pi * f * vib * t, 0.25)
+            # Subtle warm lower octave doubling for jubilant chiptune thickness
+            sub_lead = 0.055 * osc_soft_tri(2.0 * math.pi * f_harm * t)
+            bh[idx] += (lead + sub_lead) * env
+
+    # (d) Crisp light chiptune percussion: soft kick on beats 0/1/2/3 + pickup, hi-hats on off-beats
+    kick_beats = [float(b) for b in range(bh_beats)] + [31.5]
+    for kb in kick_beats:
+        si = int(round(kb * bh_beat * SR))
+        kd = 0.11
+        kn = int(kd * SR)
+        ph = 0.0
+        gain = 0.30 if (kb == int(kb)) else 0.20
+        for k in range(kn):
+            idx = (si + k) % n_bh
+            t = k / SR
+            freq = 48.0 + 115.0 * ((1.0 - t / kd) ** 3.2)
+            ph += 2.0 * math.pi * freq / SR
+            bh[idx] += gain * math.sin(ph) * env_ad(t, kd, attack=0.002, decay_pow=2.6)
+
+    # Off-beat hi-hat ticks (0.5, 1.5, ...) + crisp light snare/clap accent on beats 1 and 3
+    for b in range(bh_beats):
+        hi_si = int(round((b + 0.5) * bh_beat * SR))
+        hd = 0.042
+        for k in range(int(hd * SR)):
+            idx = (hi_si + k) % n_bh
+            t = k / SR
+            perc_noise[idx] += 0.13 * rng.uniform(-1.0, 1.0) * env_ad(t, hd, attack=0.001, decay_pow=3.2)
+        if b % 2 == 1:
+            sn_si = int(round(b * bh_beat * SR))
+            sd = 0.075
+            for k in range(int(sd * SR)):
+                idx = (sn_si + k) % n_bh
+                t = k / SR
+                perc_noise[idx] += 0.16 * rng.uniform(-1.0, 1.0) * env_ad(t, sd, attack=0.002, decay_pow=2.8)
+
+    perc_hp = highpass_1p(perc_noise, 2600.0)
+    bh = [s + p for s, p in zip(bh, perc_hp)]
+
+    # Gentle warm low-pass so hyper chiptune sparkles without harshness
+    bh = lowpass_1p(bh, 4400.0)
+
+    # 20ms crossfade tail/head for seamless click-free looping
+    xf_bh = int(0.02 * SR)
+    for i in range(xf_bh):
+        t = i / xf_bh
+        bh[i] = bh[i] * t + bh[n_bh - xf_bh + i] * (1.0 - t)
+
+    # Peak normalize strictly to 0.42 (<= 0.45, zero clipping)
+    bh_peak = max((abs(s) for s in bh), default=1.0)
+    bh_target = 0.42
+    if bh_peak > 0.0:
+        bh = [s * (bh_target / bh_peak) for s in bh]
+    write_wav(AUDIO_DIR / "bgm_bumper_harvest.wav", bh)
 
     # 2. sfx_cast.wav — breezy gentle whoosh
     dur = 0.28
@@ -1886,15 +2060,10 @@ def generate_all_audio() -> None:
 
 
 def main() -> None:
-    print("Generating TapFish biomes...")
-    generate_biome_pond()
-    generate_biome_river()
-    generate_biome_ocean()
-
     print("Generating TapFish fish sprites (32x32)...")
     generate_all_fish()
 
-    print("Generating TapFish modular animal avatars & cosmetics (48x48)...")
+    print("Generating TapFish front-facing modular animal avatars & cosmetics (48x48)...")
     generate_all_avatars()
 
     print("Generating TapFish item icons (24x24)...")
@@ -1905,6 +2074,14 @@ def main() -> None:
 
     print("Generating TapFish procedural cozy WAV audio...")
     generate_all_audio()
+
+    print("Generating TapFish v0.6 top-down biomes, avatars & UI sprites...")
+    import sys
+    tools_dir = str(Path(__file__).resolve().parent)
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    import generate_topdown_assets
+    generate_topdown_assets.main()
 
     print("Done! All TapFish assets written under:", ASSETS)
 
