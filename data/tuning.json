@@ -1,4 +1,5 @@
 {
+	"ads_enabled": false,
 	"base_rarity_rates": {
 		"common": 0.85,
 		"rare": 0.10,

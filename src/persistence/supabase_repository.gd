@@ -72,6 +72,10 @@ func build_rest_url(table_or_rpc: String) -> String:
 	return "%s/rest/v1/%s" % [supabase_url, table_or_rpc]
 
 
+func build_auth_url(auth_path: String) -> String:
+	return "%s/auth/v1/%s" % [supabase_url, auth_path.trim_prefix("/")]
+
+
 func build_headers() -> PackedStringArray:
 	var bearer: String = access_token if access_token != "" else anon_key
 	return PackedStringArray([
@@ -80,6 +84,16 @@ func build_headers() -> PackedStringArray:
 		"Authorization: Bearer %s" % bearer,
 		"Prefer: return=representation",
 	])
+
+
+func build_auth_headers(include_bearer: bool = false) -> PackedStringArray:
+	var headers: PackedStringArray = PackedStringArray([
+		"Content-Type: application/json",
+		"apikey: %s" % anon_key,
+	])
+	if include_bearer and access_token != "":
+		headers.append("Authorization: Bearer %s" % access_token)
+	return headers
 
 
 func init_db() -> bool:

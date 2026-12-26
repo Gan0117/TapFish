@@ -47,7 +47,10 @@ func initialize_services(custom_repo: Repository = null, custom_seed: int = -1) 
 		repository = SQLiteRepository.new()
 
 	if SupabaseRepository.has_local_config():
-		online_service = SupabaseOnlineService.new()
+		var sb_service: SupabaseOnlineService = SupabaseOnlineService.new()
+		sb_service.bind_http_host(self)
+		sb_service.load_saved_session()
+		online_service = sb_service
 	else:
 		online_service = MockOnlineService.new()
 	ad_service = MockAdService.new()
@@ -459,6 +462,13 @@ func _emit_world_time() -> void:
 			EventBus.toast_requested.emit("Bumper Harvest ended.", "info")
 
 
+## Returns true if rewarded ads are enabled in tuning.json (v1.0 ships with false).
+func is_ads_enabled() -> bool:
+	if content_db == null:
+		return false
+	return bool(content_db.get_tuning_value("ads_enabled", false))
+
+
 # ---------------------------------------------------------------------------
 # Phase 2 Online, Community, Trading, Leaderboard & AdService Facade
 # ---------------------------------------------------------------------------
@@ -468,6 +478,97 @@ func link_account(display_name: String) -> Dictionary:
 		save_game()
 		EventBus.account_linked.emit(player_state.account_id, player_state.friend_code)
 	return res
+
+
+## Async account linking: enforces strict 13+ gate first, then uses live Supabase Auth
+## (email sign-up/sign-in or anonymous auth) when configured, else delegates to MockOnlineService.
+func link_account_async(
+	display_name: String,
+	email: String = "",
+	password: String = ""
+) -> Dictionary:
+	if not player_state.age_verified or player_state.under_13_blocked:
+		return { "ok": false, "error": "age_verification_required" }
+
+	var clean_name: String = display_name.strip_edges()
+	if clean_name == "":
+		clean_name = player_state.display_name
+
+	if online_service is SupabaseOnlineService:
+		var sb: SupabaseOnlineService = online_service as SupabaseOnlineService
+		if sb.is_configured():
+			var clean_email: String = email.strip_edges()
+			var res: Dictionary = {}
+			if clean_email != "":
+				if password == "":
+					return { "ok": false, "error": "password_required" }
+				res = await sb.sign_up_email_async(clean_email, password, clean_name)
+				if not bool(res.get("ok", false)):
+					var err_lower: String = String(res.get("error", "")).to_lower()
+					var http_code: int = int(res.get("http_code", 0))
+					if http_code == 422 or err_lower.contains("already registered") or err_lower.contains("already exists"):
+						res = await sb.sign_in_email_async(clean_email, password)
+			else:
+				res = await sb.sign_in_anonymous_async(clean_name)
+
+			if bool(res.get("ok", false)):
+				player_state.account_linked = true
+				player_state.account_id = String(res.get("account_id", res.get("user_id", "")))
+				player_state.display_name = String(res.get("display_name", clean_name))
+				player_state.friend_code = String(res.get("friend_code", ""))
+				save_game()
+				EventBus.account_linked.emit(player_state.account_id, player_state.friend_code)
+			return res
+
+	return link_account(clean_name)
+
+
+func _perform_local_account_reset() -> bool:
+	var was_under_13_blocked: bool = player_state.under_13_blocked
+	var ok: bool = true
+	if repository != null:
+		ok = repository.reset_all()
+	player_state.reset_to_defaults()
+	if was_under_13_blocked:
+		player_state.under_13_blocked = true
+		player_state.age_verified = false
+	world_clock.set_state_direct("spring", 1, 7, 0.0, "sunny")
+	_last_bumper_harvest = world_clock.is_bumper_harvest()
+	save_game()
+	EventBus.coins_changed.emit(player_state.coins)
+	EventBus.inventory_changed.emit()
+	_emit_world_time()
+	return ok
+
+
+## Synchronous local account deletion & reset (for offline/mock & tests).
+## Preserves strict under_13_blocked if previously set.
+func delete_account_and_reset() -> Dictionary:
+	if online_service is SupabaseOnlineService:
+		(online_service as SupabaseOnlineService).clear_saved_session()
+	var local_ok: bool = _perform_local_account_reset()
+	return { "ok": local_ok, "remote_deleted": false }
+
+
+## Async account deletion & reset: calls Supabase rpc_delete_my_account when live & signed in,
+## then wipes local SQLite and resets PlayerState & WorldClock (preserving under_13_blocked).
+func delete_account_and_reset_async() -> Dictionary:
+	var remote_deleted: bool = false
+	if online_service is SupabaseOnlineService:
+		var sb: SupabaseOnlineService = online_service as SupabaseOnlineService
+		if sb.is_configured() and sb.is_authenticated():
+			var remote_res: Dictionary = await sb.delete_account_async()
+			if not bool(remote_res.get("ok", false)):
+				return {
+					"ok": false,
+					"remote_deleted": false,
+					"error": String(remote_res.get("error", "delete_account_failed")),
+				}
+			remote_deleted = true
+		else:
+			sb.clear_saved_session()
+	var local_ok: bool = _perform_local_account_reset()
+	return { "ok": local_ok, "remote_deleted": remote_deleted }
 
 
 func get_friends() -> Array[Dictionary]:
