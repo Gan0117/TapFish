@@ -99,7 +99,7 @@ TapFish/
 - **Pure Core Logic (`NFR-ARCH-001`):** `src/core/` scripts must not reference UI nodes, `SceneTree`, or `OS` wall clocks directly. Inject `RandomNumberGenerator` seeds and clock/config dependencies so all math is deterministic and unit-testable.
 - **Stable String IDs (`NFR-ARCH-002`):** Always reference content by stable `snake_case` string IDs (e.g., `fish_carp`, `biome_pond`, `pole_bamboo`, `hat_straw`) in code, data files, and database tables. Never store `res://` paths or array indices in save data.
 - **Repository Pattern (`NFR-ARCH-004`):** Gameplay and UI code must never run raw SQL or HTTP queries. All reads/writes go through the `Repository` interface so `SQLiteRepository` (Phase 1) can be extended/migrated to `SupabaseRepository` (Phase 2) cleanly.
-- **Fixed-Tick Fishing Physics (`FR-FISH-015`):** Run Catch Bar and Fish movement physics inside `_physics_process(delta)` so fight difficulty is identical regardless of device refresh rate.
+- **Fixed-Tick Casting Physics (`FR-FISH-015`):** Run damped Casting Meter physics inside `_physics_process(delta)` so cast feel is identical regardless of device refresh rate.
 - **Strict Time Separation (`FR-TIME-001`, `FR-TIME-002`):**
   - In-game clock (`1 real minute = 1 in-game hour`) advances **only** while the app is actively running.
   - Real-world date is used **only** for the daily bonus-price fish (`FR-MKT-003`).
