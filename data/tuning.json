@@ -51,13 +51,6 @@
 		"rare": 2.0,
 		"legendary": 4.0
 	},
-	"size_difficulty_modifiers": {
-		"small": 0.0,
-		"medium": 0.10,
-		"large": 0.22
-	},
-	"fight_difficulty_min": 0.05,
-	"fight_difficulty_max": 1.0,
 	"daily_bonus_multiplier": 2.0,
 	"days_per_season": 7,
 	"minutes_per_ingame_hour": 1.0,
@@ -69,17 +62,27 @@
 	},
 	"bite_wait_min_sec": 1.5,
 	"bite_wait_max_sec": 5.0,
-	"bite_reaction_window_sec": 2.0,
-	"fight_physics": {
-		"gravity": 1.35,
-		"lift_accel": 2.40,
-		"max_velocity": 1.10,
-		"bounce_damping": 0.35,
-		"fill_rate": 0.30,
-		"drain_rate": 0.18,
-		"bar_base_height": 0.26,
-		"start_progress": 0.35,
-		"fish_base_speed": 0.22,
-		"fish_max_speed": 0.85
+	"bite_reaction_window_sec": 2.2,
+	"cast_physics": {
+		"cast_damping": 2.10,
+		"charge_accel": 2.85,
+		"max_charge_vel": 1.05,
+		"bounce_damping": 0.25,
+		"cast_distance_min_px": 65.0,
+		"cast_distance_max_px": 224.0,
+		"walk_in_duration_sec": 1.80,
+		"cast_throw_duration_sec": 0.45
+	},
+	"bumper_harvest": {
+		"enabled": true,
+		"cycle_days": 7,
+		"active_day": 7,
+		"start_hour": 6,
+		"duration_hours": 12,
+		"base_rarity_rates": {
+			"common": 0.75,
+			"rare": 0.15,
+			"legendary": 0.10
+		}
 	}
 }

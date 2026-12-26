@@ -22,6 +22,11 @@ var weather_weights: Dictionary = {
 	"rainy": 0.30,
 	"stormy": 0.10,
 }
+var bumper_harvest_enabled: bool = true
+var bumper_harvest_cycle_days: int = 7
+var bumper_harvest_active_day: int = 7
+var bumper_harvest_start_hour: int = 6
+var bumper_harvest_duration_hours: int = 12
 
 var _rng: RandomNumberGenerator
 
@@ -44,6 +49,22 @@ func apply_tuning(tuning: Dictionary) -> void:
 	var weights_variant: Variant = tuning.get("weather_weights", null)
 	if weights_variant is Dictionary:
 		weather_weights = (weights_variant as Dictionary).duplicate(true)
+	var bumper_variant: Variant = tuning.get("bumper_harvest", null)
+	if bumper_variant is Dictionary:
+		var bumper_cfg: Dictionary = bumper_variant as Dictionary
+		bumper_harvest_enabled = bool(bumper_cfg.get("enabled", bumper_harvest_enabled))
+		bumper_harvest_cycle_days = maxi(1, int(bumper_cfg.get("cycle_days", bumper_harvest_cycle_days)))
+		bumper_harvest_active_day = clampi(
+			int(bumper_cfg.get("active_day", bumper_harvest_active_day)),
+			1,
+			bumper_harvest_cycle_days
+		)
+		bumper_harvest_start_hour = posmod(int(bumper_cfg.get("start_hour", bumper_harvest_start_hour)), 24)
+		bumper_harvest_duration_hours = clampi(
+			int(bumper_cfg.get("duration_hours", bumper_harvest_duration_hours)),
+			0,
+			24
+		)
 
 
 ## Sets an explicit RNG instance (e.g. for deterministic unit tests).
@@ -62,11 +83,13 @@ func advance(real_delta_sec: float) -> Dictionary:
 		"day_changed": false,
 		"season_changed": false,
 		"weather_changed": false,
+		"bumper_harvest_changed": false,
 	}
 	if real_delta_sec <= 0.0:
 		return result
 
 	var prev_period: String = get_time_of_day()
+	var prev_bumper: bool = is_bumper_harvest()
 	# In-game minutes per real second: 60 in-game minutes / (minutes_per_ingame_hour * 60 real sec)
 	var ingame_minutes_delta: float = real_delta_sec / minutes_per_ingame_hour
 	minute += ingame_minutes_delta
@@ -99,7 +122,42 @@ func advance(real_delta_sec: float) -> Dictionary:
 		result["period_changed"] = true
 		result["changed"] = true
 
+	var new_bumper: bool = is_bumper_harvest()
+	if new_bumper != prev_bumper:
+		result["bumper_harvest_changed"] = true
+		result["changed"] = true
+
 	return result
+
+
+## Returns true during Bumper Harvest Hour (active day & hour window, wraparound-safe).
+func is_bumper_harvest() -> bool:
+	if not bumper_harvest_enabled or bumper_harvest_duration_hours <= 0:
+		return false
+	var cycle_day: int = posmod(day - 1, maxi(1, bumper_harvest_cycle_days)) + 1
+	if cycle_day != bumper_harvest_active_day:
+		return false
+	var end_hour: int = bumper_harvest_start_hour + bumper_harvest_duration_hours
+	if end_hour <= 24:
+		return hour >= bumper_harvest_start_hour and hour < end_hour
+	return hour >= bumper_harvest_start_hour or hour < (end_hour - 24)
+
+
+## Returns remaining Bumper Harvest time in real minutes (0.0 when inactive).
+func get_bumper_harvest_minutes_left() -> float:
+	if not is_bumper_harvest():
+		return 0.0
+	var current_hours: float = float(hour) + (minute / 60.0)
+	var start_h: float = float(bumper_harvest_start_hour)
+	var end_h: float = start_h + float(bumper_harvest_duration_hours)
+	var remaining_hours: float = 0.0
+	if end_h <= 24.0:
+		remaining_hours = maxf(0.0, end_h - current_hours)
+	elif current_hours >= start_h:
+		remaining_hours = maxf(0.0, end_h - current_hours)
+	else:
+		remaining_hours = maxf(0.0, (end_h - 24.0) - current_hours)
+	return remaining_hours * minutes_per_ingame_hour
 
 
 func get_season() -> String:
@@ -148,6 +206,8 @@ func to_dict() -> Dictionary:
 		"minute": minute,
 		"weather": weather,
 		"hours_since_weather_change": hours_since_weather_change,
+		"bumper_harvest": is_bumper_harvest(),
+		"bumper_harvest_minutes_left": get_bumper_harvest_minutes_left(),
 	}
 
 

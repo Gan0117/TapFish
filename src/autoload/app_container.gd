@@ -17,6 +17,7 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _is_active: bool = true
 var _simulation_enabled: bool = true
 var _last_emitted_minute: int = -1
+var _last_bumper_harvest: bool = false
 var _ready_initialized: bool = false
 
 
@@ -57,6 +58,7 @@ func initialize_services(custom_repo: Repository = null, custom_seed: int = -1) 
 		# Save initial default profile right away for clean persistence baseline
 		repository.save_all(player_state, world_clock)
 
+	_last_bumper_harvest = world_clock.is_bumper_harvest()
 	_ready_initialized = true
 	_emit_world_time()
 
@@ -91,7 +93,42 @@ func set_active_simulation(active: bool) -> void:
 	_simulation_enabled = active
 
 
-## Resolves the fish species, size, and fight difficulty when a bite occurs (§5.3).
+## Returns the current bite wait duration using the equipped biome, pole, bait, and bobber.
+func get_bite_wait_time() -> float:
+	var lo: Dictionary = player_state.equipped_loadout
+	var biome_id: String = String(lo.get("biome_id", "biome_pond"))
+	var pole_id: String = String(lo.get("pole_id", "pole_wooden"))
+	var bait_id: String = String(lo.get("bait_id", ""))
+	if bait_id != "" and player_state.get_item_quantity("bait", bait_id) <= 0:
+		bait_id = ""
+	var bobber_id: String = String(lo.get("bobber_id", "bobber_cork"))
+	return catch_resolver.compute_bite_wait_time(biome_id, bait_id, bobber_id, _rng, pole_id)
+
+
+## Returns the current relaxed tap-to-catch reaction window using equipped pole, bait, and bobber.
+func get_bite_reaction_window() -> float:
+	var lo: Dictionary = player_state.equipped_loadout
+	var pole_id: String = String(lo.get("pole_id", "pole_wooden"))
+	var bait_id: String = String(lo.get("bait_id", ""))
+	if bait_id != "" and player_state.get_item_quantity("bait", bait_id) <= 0:
+		bait_id = ""
+	var bobber_id: String = String(lo.get("bobber_id", "bobber_cork"))
+	return catch_resolver.compute_bite_reaction_window(pole_id, bait_id, bobber_id)
+
+
+## Maps normalized cast power (0.0..1.0) to cast distance in pixels.
+func get_cast_distance_px(cast_power: float) -> float:
+	return catch_resolver.compute_cast_distance_px(cast_power)
+
+
+## Returns true if Bumper Harvest Hour is currently active.
+func is_bumper_harvest() -> bool:
+	if world_clock == null:
+		return false
+	return world_clock.is_bumper_harvest()
+
+
+## Resolves the fish species, size, and tap-to-catch reaction window when a bite occurs (§5.3).
 func resolve_bite(cast_quality: float) -> Dictionary:
 	var lo: Dictionary = player_state.equipped_loadout
 	var biome_id: String = String(lo.get("biome_id", "biome_pond"))
@@ -112,7 +149,8 @@ func resolve_bite(cast_quality: float) -> Dictionary:
 		bobber_id,
 		player_state.level,
 		cast_quality,
-		_rng
+		_rng,
+		world_clock.is_bumper_harvest()
 	)
 	if not catch_info.is_empty():
 		EventBus.bite_triggered.emit(catch_info)
@@ -182,18 +220,6 @@ func complete_catch(catch_info: Dictionary) -> Dictionary:
 			EventBus.achievement_unlocked.emit(ach)
 	EventBus.fish_caught.emit(result)
 	return result
-
-
-## Called when a hooked fish escapes during the fight. Consumes bait (FR-BAIT-003).
-func fail_fight() -> Dictionary:
-	var prev_bait: String = String(player_state.equipped_loadout.get("bait_id", ""))
-	var bait_consumed: bool = economy_service.handle_bait_after_attempt(player_state, "escaped")
-	var new_bait: String = String(player_state.equipped_loadout.get("bait_id", ""))
-	if prev_bait != new_bait:
-		EventBus.loadout_changed.emit("bait_id", new_bait)
-	save_game()
-	EventBus.fish_escaped.emit("escaped", bait_consumed)
-	return { "reason": "escaped", "bait_consumed": bait_consumed }
 
 
 ## Called when the player misses the bite reaction window. Bait is KEPT (FR-BAIT-003).
@@ -384,6 +410,7 @@ func save_game() -> bool:
 func reset_save() -> bool:
 	player_state.reset_to_defaults()
 	world_clock.set_state_direct("spring", 1, 7, 0.0, "sunny")
+	_last_bumper_harvest = world_clock.is_bumper_harvest()
 	var ok: bool = repository.reset_all()
 	save_game()
 	EventBus.inventory_changed.emit()
@@ -411,12 +438,25 @@ func get_world_snapshot() -> Dictionary:
 		"time_of_day": world_clock.get_time_of_day(),
 		"formatted_time": world_clock.get_formatted_time(),
 		"weather": world_clock.weather,
+		"bumper_harvest": world_clock.is_bumper_harvest(),
+		"bumper_harvest_minutes_left": world_clock.get_bumper_harvest_minutes_left(),
 	}
 
 
 func _emit_world_time() -> void:
 	_last_emitted_minute = int(floor(world_clock.minute))
-	EventBus.world_time_changed.emit(get_world_snapshot())
+	var active: bool = world_clock.is_bumper_harvest()
+	var snapshot: Dictionary = get_world_snapshot()
+	snapshot["bumper_harvest"] = active
+	snapshot["bumper_harvest_minutes_left"] = world_clock.get_bumper_harvest_minutes_left()
+	EventBus.world_time_changed.emit(snapshot)
+	if active != _last_bumper_harvest:
+		_last_bumper_harvest = active
+		EventBus.bumper_harvest_changed.emit(active)
+		if active:
+			EventBus.toast_requested.emit("Bumper Harvest Hour! 75/15/10 Rarity Boost!", "achievement")
+		else:
+			EventBus.toast_requested.emit("Bumper Harvest ended.", "info")
 
 
 # ---------------------------------------------------------------------------

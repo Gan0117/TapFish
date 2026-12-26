@@ -1,6 +1,6 @@
 class_name CatchResolver
 extends RefCounted
-## Implements the 5-step TapFish catch resolution pipeline (requirement.md §5.3).
+## Implements the TapFish v0.6 leisure tap-to-catch resolution pipeline (requirement.md §5.3).
 ## Pure logic: injectable RandomNumberGenerator, ZERO UI/SceneTree/OS clock dependencies.
 
 const RARITY_TIERS_DESC: Array[String] = ["legendary", "rare", "common"]
@@ -38,7 +38,8 @@ func compute_bite_wait_time(
 	biome_id: String,
 	bait_id: String = "",
 	bobber_id: String = "",
-	rng: RandomNumberGenerator = null
+	rng: RandomNumberGenerator = null,
+	pole_id: String = ""
 ) -> float:
 	var active_rng: RandomNumberGenerator = rng if rng != null else _default_rng
 	var wait_min: float = float(_db.get_tuning_value("bite_wait_min_sec", 1.5))
@@ -49,6 +50,9 @@ func compute_bite_wait_time(
 	var biome_mult: float = float(biome.get("wait_time_mult", 1.0))
 
 	var speed_mult: float = 1.0
+	if pole_id != "":
+		var pole: Dictionary = _db.get_pole(pole_id)
+		speed_mult *= maxf(0.2, float(pole.get("bite_speed_mult", 1.0)))
 	if bait_id != "":
 		var bait: Dictionary = _db.get_bait(bait_id)
 		speed_mult *= maxf(0.2, float(bait.get("bite_speed_mult", 1.0)))
@@ -59,16 +63,49 @@ func compute_bite_wait_time(
 	return maxf(0.5, (base_wait * biome_mult) / speed_mult)
 
 
+## Computes the relaxed tap-to-catch reaction window (in seconds) with gear bonuses.
+func compute_bite_reaction_window(
+	pole_id: String,
+	bait_id: String = "",
+	bobber_id: String = ""
+) -> float:
+	var base_window: float = float(_db.get_tuning_value("bite_reaction_window_sec", 2.2))
+	var pole: Dictionary = _db.get_pole(pole_id) if pole_id != "" else {}
+	var bait: Dictionary = _db.get_bait(bait_id) if bait_id != "" else {}
+	var bobber: Dictionary = _db.get_bobber(bobber_id) if bobber_id != "" else {}
+	var bonus: float = (
+		float(pole.get("bite_window_bonus", 0.0))
+		+ float(bait.get("bite_window_bonus", 0.0))
+		+ float(bobber.get("bite_window_bonus", 0.0))
+	)
+	return maxf(0.8, base_window + bonus)
+
+
+## Maps normalized cast power (0.0..1.0) to bobber travel distance in pixels.
+func compute_cast_distance_px(cast_power: float) -> float:
+	var cast_cfg: Dictionary = _db.get_tuning_dict("cast_physics")
+	var min_px: float = float(cast_cfg.get("cast_distance_min_px", 65.0))
+	var max_px: float = float(cast_cfg.get("cast_distance_max_px", 280.0))
+	return lerpf(min_px, max_px, clampf(cast_power, 0.0, 1.0))
+
+
 ## Computes effective rarity probabilities after pole, bait, bobber, player level,
 ## and cast_quality modifiers, clamped to configured caps (FR-CATCH-001, FR-CATCH-002).
+## When is_bumper_harvest is true, uses bumper_harvest.base_rarity_rates (75/15/10).
 func compute_rarity_rates(
 	pole_id: String,
 	bait_id: String,
 	bobber_id: String,
 	player_level: int,
-	cast_quality: float
+	cast_quality: float,
+	is_bumper_harvest: bool = false
 ) -> Dictionary:
 	var base_rates: Dictionary = _db.get_tuning_dict("base_rarity_rates")
+	if is_bumper_harvest:
+		var bumper_cfg: Dictionary = _db.get_tuning_dict("bumper_harvest")
+		var bumper_rates: Variant = bumper_cfg.get("base_rarity_rates", {})
+		if bumper_rates is Dictionary and not (bumper_rates as Dictionary).is_empty():
+			base_rates = bumper_rates as Dictionary
 	var caps: Dictionary = _db.get_tuning_dict("rarity_caps")
 	var lvl_bonus: Dictionary = _db.get_tuning_dict("level_rarity_bonus_per_level")
 	var cast_weight: Dictionary = _db.get_tuning_dict("cast_quality_rarity_weight")
@@ -130,7 +167,8 @@ func resolve_catch(
 	bobber_id: String,
 	player_level: int,
 	cast_quality: float,
-	rng: RandomNumberGenerator = null
+	rng: RandomNumberGenerator = null,
+	is_bumper_harvest: bool = false
 ) -> Dictionary:
 	var active_rng: RandomNumberGenerator = rng if rng != null else _default_rng
 	var q: float = clampf(cast_quality, 0.0, 1.0)
@@ -149,7 +187,9 @@ func resolve_catch(
 		return {}
 
 	# Step 2: Roll rarity with modifiers clamped to caps (FR-CATCH-001, FR-CATCH-002)
-	var rates: Dictionary = compute_rarity_rates(pole_id, bait_id, bobber_id, player_level, q)
+	var rates: Dictionary = compute_rarity_rates(
+		pole_id, bait_id, bobber_id, player_level, q, is_bumper_harvest
+	)
 	var rolled_rarity: String = _roll_rarity(rates, active_rng)
 
 	# Step 3: Fallback to next lower rarity if rolled tier has no eligible species (FR-CATCH-004)
@@ -175,25 +215,9 @@ func resolve_catch(
 	var species: Dictionary = _pick_weighted_species(tier_pool, active_rng)
 	var species_id: String = String(species.get("id", ""))
 
-	# Step 5: Roll size & compute fight difficulty (FR-CATCH-005, FR-CATCH-006)
+	# Step 5: Roll size & compute relaxed tap-to-catch reaction window (FR-CATCH-005)
 	var size: String = _roll_size(q, active_rng)
-	var pole: Dictionary = _db.get_pole(pole_id)
-	var bait: Dictionary = _db.get_bait(bait_id) if bait_id != "" else {}
-	var bobber: Dictionary = _db.get_bobber(bobber_id) if bobber_id != "" else {}
-
-	var size_mods: Dictionary = _db.get_tuning_dict("size_difficulty_modifiers")
-	var base_diff: float = float(species.get("difficulty", 0.25))
-	var size_mod: float = float(size_mods.get(size, 0.0))
-	var pole_control: float = float(pole.get("control", 0.0))
-	var diff_min: float = float(_db.get_tuning_value("fight_difficulty_min", 0.05))
-	var diff_max: float = float(_db.get_tuning_value("fight_difficulty_max", 1.0))
-	var fight_difficulty: float = clampf(base_diff + size_mod - pole_control, diff_min, diff_max)
-
-	var drain_reduction: float = clampf(
-		float(bait.get("drain_reduction", 0.0)) + float(bobber.get("drain_reduction", 0.0)),
-		0.0,
-		0.6
-	)
+	var bite_window: float = compute_bite_reaction_window(pole_id, bait_id, bobber_id)
 
 	return {
 		"species_id": species_id,
@@ -201,14 +225,12 @@ func resolve_catch(
 		"rarity": chosen_rarity,
 		"rolled_rarity": rolled_rarity,
 		"size": size,
-		"movement_pattern": String(species.get("movement_pattern", "calm")),
-		"fight_difficulty": fight_difficulty,
-		"catch_bar_size": float(pole.get("catch_bar_size", 1.0)),
-		"drain_reduction": drain_reduction,
+		"bite_reaction_window": bite_window,
 		"cast_quality": q,
 		"base_xp": int(species.get("base_xp", 10)),
 		"used_fallback": used_pool_fallback or used_rarity_fallback,
 		"used_rarity_fallback": used_rarity_fallback,
+		"is_bumper_harvest": is_bumper_harvest,
 	}
 
 

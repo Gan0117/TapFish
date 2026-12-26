@@ -159,10 +159,10 @@ func buy_item(
 	return { "ok": true, "error": "", "cost": total_cost }
 
 
-## Handles bait consumption rule per FR-BAIT-003:
+## Handles bait consumption rule per FR-BAIT-003 (v0.6 leisure tap-to-catch):
 ## - "caught": bait IS consumed
-## - "escaped": bait IS consumed (hooked fish escaped during fight)
 ## - "missed_bite": bait is KEPT
+## - "escaped": retained only for backwards-compatible unit callers (consumes bait)
 ## Returns true if 1 bait was consumed, false otherwise.
 func handle_bait_after_attempt(player_state: PlayerState, outcome: String) -> bool:
 	if outcome != "caught" and outcome != "escaped":
