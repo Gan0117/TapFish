@@ -2,6 +2,7 @@
 .godot/
 /android/
 /ios/
+/build/
 *.db
 *.db-wal
 *.db-shm
