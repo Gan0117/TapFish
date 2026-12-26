@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — TapFish</title>
+  <meta name="description"
+    content="Privacy Policy for TapFish (com.gan0117.tapfish), a cozy 2D pixel-art mobile fishing game.">
+  <style>
+    :root {
+      --water-deep: #1B5263;
+      --water-mid: #256A7C;
+      --water-teal: #378F9C;
+      --water-foam: #DCF7F5;
+      --parchment: #F4E4C1;
+      --parchment-light: #FBF3E0;
+      --wood-dark: #352015;
+      --wood-border: #5E3A22;
+      --wood-mid: #73472A;
+      --gold: #D4A15A;
+      --gold-bright: #FFE066;
+      --ink: #2B1C16;
+      --ink-muted: #5A3E2E;
+      --accent-green: #3C703B;
+      --accent-warn-bg: #FFF1D6;
+      --accent-warn-border: #C47D24;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(180deg, var(--water-deep) 0%, var(--water-mid) 45%, var(--water-deep) 100%);
+      color: var(--ink);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    .page-wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--parchment-light);
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-badge {
+      display: inline-block;
+      background: var(--wood-dark);
+      color: var(--gold-bright);
+      border: 2px solid var(--gold);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .nav-badge:hover {
+      background: var(--wood-mid);
+    }
+
+    .card {
+      background: var(--parchment);
+      border: 3px solid var(--wood-border);
+      border-bottom-width: 6px;
+      border-radius: 10px;
+      padding: 28px 26px;
+      box-shadow: 0 10px 28px rgba(10, 32, 42, 0.38);
+    }
+
+    @media (max-width: 560px) {
+      .card {
+        padding: 20px 18px;
+      }
+    }
+
+    header.doc-header {
+      border-bottom: 2px dashed var(--wood-mid);
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.95rem;
+      line-height: 1.2;
+      color: var(--wood-dark);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      margin-top: 8px;
+    }
+
+    .meta code {
+      background: rgba(53, 32, 21, 0.09);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      color: var(--wood-dark);
+    }
+
+    .summary-box {
+      background: var(--parchment-light);
+      border: 2px solid var(--gold);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 18px 0 24px;
+    }
+
+    .summary-box strong {
+      color: var(--wood-dark);
+    }
+
+    .summary-box ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    h2 {
+      font-size: 1.28rem;
+      color: var(--wood-dark);
+      margin: 28px 0 10px;
+      padding-left: 10px;
+      border-left: 4px solid var(--water-teal);
+    }
+
+    p {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+
+    ul,
+    ol {
+      margin: 0 0 14px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    .callout {
+      background: var(--accent-warn-bg);
+      border: 2px solid var(--accent-warn-border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 14px 0 18px;
+      font-size: 0.96rem;
+    }
+
+    .callout strong {
+      color: #6B3E00;
+    }
+
+    .steps-box {
+      background: var(--parchment-light);
+      border: 2px solid var(--wood-border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 12px 0 16px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+      font-size: 0.94rem;
+      background: var(--parchment-light);
+      border: 2px solid var(--wood-border);
+    }
+
+    .data-table th,
+    .data-table td {
+      border: 1px solid rgba(94, 58, 34, 0.35);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .data-table th {
+      background: var(--wood-dark);
+      color: var(--parchment-light);
+      font-weight: 700;
+    }
+
+    .email-placeholder {
+      display: inline-block;
+      background: #FFF;
+      border: 2px solid var(--wood-border);
+      border-radius: 5px;
+      padding: 2px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      color: var(--wood-dark);
+    }
+
+    a {
+      color: var(--water-deep);
+      font-weight: 600;
+    }
+
+    a:hover {
+      color: var(--water-teal);
+    }
+
+    footer {
+      margin-top: 22px;
+      text-align: center;
+      color: var(--water-foam);
+      font-size: 0.9rem;
+    }
+
+    footer a {
+      color: var(--gold-bright);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-wrap">
+    <nav class="top-nav" aria-label="Primary">
+      <a class="nav-brand" href="index.html">
+        <svg width="28" height="28" viewBox="0 0 16 16" aria-hidden="true"
+          style="image-rendering: pixelated; border-radius: 5px; border: 2px solid #D4A15A; background:#256A7C;">
+          <rect x="0" y="0" width="16" height="16" fill="#256A7C" />
+          <rect x="3" y="13" width="10" height="3" fill="#9E6839" />
+          <rect x="5" y="7" width="6" height="4" fill="#F29E22" />
+          <rect x="6" y="6" width="5" height="2" fill="#FFD44A" />
+          <rect x="7" y="9" width="4" height="2" fill="#FFF5C4" />
+          <rect x="2" y="8" width="3" height="3" fill="#FFE676" />
+          <rect x="9" y="7" width="1" height="1" fill="#181C2A" />
+          <rect x="11" y="6" width="2" height="1" fill="#A6560C" />
+          <rect x="11" y="10" width="2" height="1" fill="#A6560C" />
+        </svg>
+        <span>TapFish</span>
+      </a>
+      <a class="nav-badge" href="index.html">← Back to Support</a>
+    </nav>
+
+    <main class="card">
+      <header class="doc-header">
+        <h1>Privacy Policy</h1>
+        <p>How <strong>TapFish</strong> collects, stores, uses, and deletes your information.</p>
+        <div class="meta">
+          <span><strong>App:</strong> TapFish</span>
+          <span><strong>Package ID:</strong> <code>com.gan0117.tapfish</code></span>
+          <span><strong>Version:</strong> 1.0.0</span>
+          <span><strong>Last Updated:</strong> December 26, 2026</span>
+        </div>
+      </header>
+
+      <div class="summary-box">
+        <strong>At a Glance (v1.0.0)</strong>
+        <ul>
+          <li><strong>Ages 13+ Only:</strong> Neutral age gate on first launch blocks users under 13.</li>
+          <li><strong>Offline First:</strong> Solo gameplay saves locally on your device using SQLite.</li>
+          <li><strong>Optional Online Features:</strong> Friends, gifts, trades, leaderboards, and cloud saves use
+            Supabase (PostgreSQL) only if you choose to connect.</li>
+          <li><strong>No Ads or Ad Tracking:</strong> TapFish v1.0.0 contains <strong>no third-party ads</strong> and
+            <strong>no ad tracking SDKs</strong>.
+          </li>
+          <li><strong>Easy Deletion:</strong> Delete your account and local data anytime inside <strong>Settings →
+              Delete Account &amp; Local Data</strong>.</li>
+        </ul>
+      </div>
+
+      <section>
+        <h2>1. Scope</h2>
+        <p>
+          This Privacy Policy applies to the <strong>TapFish</strong> mobile game
+          (<code>com.gan0117.tapfish</code>) on iOS and Android, and related support pages hosted at
+          <a href="https://gan0117.github.io/TapFish/privacy.html">https://gan0117.github.io/TapFish/privacy.html</a>.
+        </p>
+      </section>
+
+      <section>
+        <h2>2. Strict 13+ Age Policy &amp; Children's Privacy</h2>
+        <div class="callout">
+          <strong>Important:</strong> TapFish is intended strictly for players aged <strong>13 and older</strong>. It is
+          not directed to children under 13.
+        </div>
+        <ul>
+          <li>On first launch, TapFish displays a <strong>neutral age gate</strong> asking for your birth year with no
+            pre-filled or suggested default.</li>
+          <li>If the entered birth year indicates you are <strong>under 13</strong>, TapFish blocks entry to the game
+            and stores a local restriction flag on the device so you are not admitted.</li>
+          <li>We do <strong>not</strong> knowingly collect, use, or share personal information from anyone under 13. If
+            you believe a child under 13 has provided personal data through an optional online account, please contact
+            us using the email in Section 9 so we can promptly delete it.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>3. Information We Store</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Where It Is Stored</th>
+              <th>What Is Included</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Local Offline Save Data</strong></td>
+              <td>On your device (SQLite database)</td>
+              <td>Player profile preferences, game settings (audio/haptics), caught fish inventory, Fishdex records,
+                owned poles/bait/cosmetics, equipped avatar loadout, achievements, in-game clock/season/weather, and
+                local age-gate verification flag.</td>
+            </tr>
+            <tr>
+              <td><strong>Optional Online Account &amp; Community Data</strong></td>
+              <td>Supabase (PostgreSQL) cloud backend (only when you opt in to online features)</td>
+              <td>Account identifier, sign-in credentials managed by Supabase Auth, display name, friend code, friends
+                list and relationship level, daily gift records, fish trade requests/completions, global and friends
+                leaderboard entries (level, collection %, fishing score), and optional cloud save snapshot.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Local offline gameplay works without creating an account and does not send your save data to our servers
+          unless you sign in to use online community features or cloud saves.
+        </p>
+        <p>
+          <strong>Device Clock:</strong> TapFish reads your device date solely to select the daily bonus-price fish (and
+          uses server time when online). The in-game fishing clock advances only while the app is actively open.
+        </p>
+      </section>
+
+      <section>
+        <h2>4. How We Use Information</h2>
+        <ul>
+          <li><strong>Run the game:</strong> Save and load your fishing progress, inventory, Fishdex, achievements,
+            avatar customization, and settings.</li>
+          <li><strong>Power optional community features:</strong> Match friend codes, display your chosen display name
+            on friends lists and leaderboards, deliver daily gifts, and execute atomic server-verified fish trades.</li>
+          <li><strong>Fair play &amp; security:</strong> Prevent duplicate/fraudulent trades and enforce server-side
+            rules (for example, marking offline catches as non-tradeable and applying daily trade limits).</li>
+          <li><strong>Support:</strong> Respond to player inquiries and process data deletion requests.</li>
+        </ul>
+        <p>We do <strong>not</strong> sell your personal information.</p>
+      </section>
+
+      <section>
+        <h2>5. No Third-Party Advertising or Ad Tracking (v1.0)</h2>
+        <p>
+          In version <strong>1.0.0</strong>, TapFish displays <strong>no third-party advertising</strong>,
+          includes <strong>no third-party advertising or cross-app tracking SDKs</strong>, and does
+          <strong>not</strong> track you across other apps or websites (no IDFA or Google Advertising ID tracking).
+        </p>
+        <p>
+          If future updates introduce optional rewarded ads or monetization, they will remain strictly gated
+          behind verified 13+ status, include required consent prompts (such as GDPR consent and Apple App
+          Tracking Transparency where applicable), and this Privacy Policy will be updated before those
+          features go live.
+        </p>
+      </section>
+
+      <section>
+        <h2>6. Third-Party Service Providers</h2>
+        <p>TapFish relies on the following infrastructure provider only for optional online features:</p>
+        <ul>
+          <li><strong>Supabase (PostgreSQL &amp; Auth):</strong> Hosts optional online accounts, cloud saves, friends,
+            gifts, fish trades, and leaderboards. Data is transmitted over encrypted HTTPS/TLS connections and protected
+            by database Row-Level Security (RLS).</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>7. In-App Account &amp; Data Deletion</h2>
+        <p>You are in full control of your data and may delete it at any time directly inside the app:</p>
+        <div class="steps-box">
+          <ol style="margin-bottom: 0;">
+            <li>Open <strong>TapFish</strong>.</li>
+            <li>Tap the <strong>Menu / Settings</strong> icon (gear).</li>
+            <li>Select <strong>Delete Account &amp; Local Data</strong>.</li>
+            <li>Confirm the deletion prompt.</li>
+          </ol>
+        </div>
+        <p>Confirming deletion will:</p>
+        <ul>
+          <li>Permanently erase your <strong>local SQLite save data</strong> and preferences on your device.</li>
+          <li>If you are signed in to an online account, delete your <strong>online account and associated community
+              records</strong> (profile, friend code, friendships, pending gifts/trades, leaderboard entries, and cloud
+            save) from our Supabase backend.</li>
+        </ul>
+        <p>
+          <strong>No longer have the app installed?</strong> Email us at
+          <span class="email-placeholder">ganruien0117@gmail.com</span> with your display name or friend code
+          and the subject line <em>"TapFish Data Deletion Request"</em>, and we will process your deletion
+          request promptly.
+        </p>
+      </section>
+
+      <section>
+        <h2>8. Data Security, Retention &amp; Your Rights</h2>
+        <ul>
+          <li><strong>Security:</strong> Online communication uses HTTPS/TLS encryption, and no administrative or
+            service-role secrets are shipped inside the app.</li>
+          <li><strong>Retention:</strong> Local save data stays on your device until you clear app storage, uninstall
+            the app, or use in-app deletion. Online account data is kept only while your account remains active or until
+            you request deletion.</li>
+          <li><strong>Your Rights:</strong> Depending on your region (such as under GDPR, UK GDPR, or CCPA/CPRA), you
+            may request access to, correction of, export of, or deletion of your personal data by contacting us below.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>9. Contact Us</h2>
+        <p>
+          If you have any questions about this Privacy Policy, your data, or a deletion request, please reach out:
+        </p>
+        <p>
+          <strong>Developer:</strong> TapFish Indie Developer<br>
+          <strong>Support Email:</strong> <span class="email-placeholder">ganruien0117@gmail.com</span><br>
+          <strong>Support Page:</strong> <a
+            href="https://gan0117.github.io/TapFish/">https://gan0117.github.io/TapFish/</a>
+        </p>
+      </section>
+
+      <section>
+        <h2>10. Changes to This Policy</h2>
+        <p>
+          We may update this Privacy Policy from time to time as TapFish evolves (for example, when adding
+          new features). Any changes will be posted on this page with an updated <em>Last Updated</em> date.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        &copy; 2026 TapFish (<code>com.gan0117.tapfish</code>) ·
+        <a href="index.html">Support Home</a> ·
+        <a href="privacy.html">Privacy Policy</a>
+      </p>
+    </footer>
+  </div>
+</body>
+
+</html>

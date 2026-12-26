@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TapFish — Cast · Relax · Collect</title>
+  <meta name="description" content="TapFish is a cozy 2D top-down pixel-art mobile fishing game. Cast your line, relax by the pond, customize your animal angler, and complete your Fishdex.">
+  <style>
+    :root {
+      --water-deep: #1B5263;
+      --water-mid: #256A7C;
+      --water-teal: #378F9C;
+      --water-shallow: #4CAFB0;
+      --water-foam: #DCF7F5;
+      --parchment: #F4E4C1;
+      --parchment-light: #FBF3E0;
+      --wood-dark: #352015;
+      --wood-border: #5E3A22;
+      --wood-mid: #73472A;
+      --gold: #D4A15A;
+      --gold-bright: #FFE066;
+      --ink: #2B1C16;
+      --ink-muted: #5A3E2E;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 50% 14%, rgba(76, 175, 176, 0.55) 0%, rgba(37, 106, 124, 0) 48%),
+        linear-gradient(180deg, var(--water-deep) 0%, var(--water-mid) 50%, var(--water-deep) 100%);
+      color: var(--ink);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    .page-wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 28px 16px 48px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 18px 12px 26px;
+      color: var(--parchment-light);
+    }
+
+    .hero-icon {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 14px;
+      border-radius: 20px;
+      border: 4px solid var(--gold);
+      box-shadow: 0 8px 22px rgba(10, 32, 42, 0.45);
+      background: var(--water-mid);
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 2.5rem;
+      letter-spacing: 0.03em;
+      color: var(--gold-bright);
+      text-shadow: 0 3px 0 var(--wood-dark);
+    }
+
+    .tagline-pill {
+      display: inline-block;
+      margin: 10px 0 14px;
+      padding: 5px 16px;
+      background: var(--wood-dark);
+      border: 2px solid var(--gold);
+      border-radius: 6px;
+      color: var(--parchment-light);
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .hero p.lead {
+      max-width: 540px;
+      margin: 0 auto 20px;
+      color: var(--water-foam);
+      font-size: 1.05rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      text-decoration: none;
+      border: 2px solid var(--wood-dark);
+      border-bottom-width: 4px;
+      transition: transform 0.08s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--gold);
+      color: var(--wood-dark);
+    }
+
+    .btn-primary:hover {
+      background: #E8BA72;
+    }
+
+    .btn-secondary {
+      background: var(--wood-dark);
+      border-color: var(--gold);
+      color: var(--parchment-light);
+    }
+
+    .btn-secondary:hover {
+      background: var(--wood-mid);
+    }
+
+    .card {
+      background: var(--parchment);
+      border: 3px solid var(--wood-border);
+      border-bottom-width: 6px;
+      border-radius: 10px;
+      padding: 24px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 26px rgba(10, 32, 42, 0.35);
+    }
+
+    @media (max-width: 560px) {
+      .card {
+        padding: 18px 16px;
+      }
+      .hero h1 {
+        font-size: 2.1rem;
+      }
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.32rem;
+      color: var(--wood-dark);
+      border-bottom: 2px dashed var(--wood-mid);
+      padding-bottom: 8px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .feature-item {
+      background: var(--parchment-light);
+      border: 2px solid var(--wood-border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .feature-item h3 {
+      margin: 0 0 6px;
+      font-size: 1.02rem;
+      color: var(--wood-dark);
+    }
+
+    .feature-item p {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--ink-muted);
+    }
+
+    .faq-item {
+      margin-bottom: 14px;
+    }
+
+    .faq-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .faq-item h3 {
+      margin: 0 0 4px;
+      font-size: 1.02rem;
+      color: var(--wood-dark);
+    }
+
+    .faq-item p {
+      margin: 0;
+      font-size: 0.96rem;
+    }
+
+    .email-placeholder {
+      display: inline-block;
+      background: #FFF;
+      border: 2px solid var(--wood-border);
+      border-radius: 5px;
+      padding: 2px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      color: var(--wood-dark);
+    }
+
+    a {
+      color: var(--water-deep);
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--water-foam);
+      font-size: 0.9rem;
+      margin-top: 12px;
+    }
+
+    footer a {
+      color: var(--gold-bright);
+    }
+
+    code {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="hero">
+      <svg class="hero-icon" viewBox="0 0 24 24" role="img" aria-label="TapFish golden carp pixel emblem">
+        <rect width="24" height="24" fill="#256A7C"/>
+        <rect x="4" y="4" width="16" height="14" fill="#378F9C"/>
+        <rect x="7" y="6" width="10" height="9" fill="#4CAFB0"/>
+        <rect x="2" y="3" width="3" height="3" fill="#589648"/>
+        <rect x="3" y="4" width="1" height="1" fill="#F496B8"/>
+        <rect x="19" y="4" width="3" height="3" fill="#589648"/>
+        <rect x="6" y="19" width="12" height="5" fill="#9E6839"/>
+        <rect x="6" y="19" width="12" height="1" fill="#52321D"/>
+        <rect x="6" y="21" width="12" height="1" fill="#52321D"/>
+        <rect x="6" y="18" width="2" height="2" fill="#C48A4C"/>
+        <rect x="16" y="18" width="2" height="2" fill="#C48A4C"/>
+        <rect x="6" y="14" width="12" height="2" fill="#DCF7F5"/>
+        <rect x="8" y="13" width="4" height="3" fill="#FFE676"/>
+        <rect x="10" y="9" width="4" height="5" fill="#F29E22"/>
+        <rect x="11" y="7" width="5" height="4" fill="#F29E22"/>
+        <rect x="12" y="6" width="5" height="3" fill="#A6560C"/>
+        <rect x="13" y="9" width="4" height="3" fill="#FFF5C4"/>
+        <rect x="8" y="7" width="3" height="3" fill="#FFE676"/>
+        <rect x="15" y="7" width="1" height="1" fill="#181C2A"/>
+        <rect x="17" y="7" width="1" height="1" fill="#A6560C"/>
+        <rect x="17" y="10" width="1" height="1" fill="#A6560C"/>
+        <rect x="5" y="8" width="1" height="1" fill="#FFFFFF"/>
+        <rect x="19" y="11" width="1" height="1" fill="#FFFFFF"/>
+      </svg>
+      <h1>TapFish</h1>
+      <div class="tagline-pill">Cast · Relax · Collect</div>
+      <p class="lead">
+        A cozy 2D top-down pixel-art mobile fishing game. Walk out onto the wooden pier,
+        charge your cast across sunlit waters, customize your animal angler, and fill your Fishdex.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="privacy.html">Read Privacy Policy</a>
+        <a class="btn btn-secondary" href="#support">Support &amp; FAQ</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="card" aria-labelledby="features-heading">
+        <h2 id="features-heading">Game Highlights</h2>
+        <div class="feature-grid">
+          <div class="feature-item">
+            <h3>🎣 One-Tap Fishing</h3>
+            <p>Hold to charge your cast power, release to drop your bobber into deeper waters, and tap when the fish bites!</p>
+          </div>
+          <div class="feature-item">
+            <h3>📖 Seasonal Fishdex</h3>
+            <p>Discover fish species across serene ponds, winding rivers, and open ocean waters as seasons and weather shift.</p>
+          </div>
+          <div class="feature-item">
+            <h3>🐱 Cozy Wardrobe</h3>
+            <p>Unlock adorable animal species, hats, outfits, and accessories — earn exclusive badges through achievements.</p>
+          </div>
+          <div class="feature-item">
+            <h3>🤝 Optional Community</h3>
+            <p>Play completely offline, or optionally connect with friends for daily gifts, fair server-verified trades, and leaderboards.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="support" aria-labelledby="support-heading">
+        <h2 id="support-heading">Support &amp; FAQ</h2>
+
+        <div class="faq-item">
+          <h3>Who can play TapFish?</h3>
+          <p>TapFish is designed for players aged <strong>13 and older</strong>. A neutral birth-year age gate appears on first launch.</p>
+        </div>
+
+        <div class="faq-item">
+          <h3>Does TapFish work offline? Are there ads?</h3>
+          <p>Yes! Solo fishing saves locally on your device. Version 1.0.0 contains <strong>no third-party ads</strong> and no cross-app ad tracking.</p>
+        </div>
+
+        <div class="faq-item">
+          <h3>How do I delete my account or local save data?</h3>
+          <p>
+            Open <strong>TapFish → Menu / Settings → Delete Account &amp; Local Data</strong> and confirm.
+            This erases your local save and, if signed in, deletes your online account and community records.
+            See our <a href="privacy.html">Privacy Policy</a> for full details.
+          </p>
+        </div>
+
+        <div class="faq-item">
+          <h3>Need help or want to report a bug?</h3>
+          <p>
+            Please email <span class="email-placeholder">[YOUR_SUPPORT_EMAIL]</span> with your device model,
+            OS version, and a short description of the issue (plus your friend code if it relates to an online feature).
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        &copy; 2026 TapFish (<code>com.gan0117.tapfish</code> · v1.0.0) ·
+        <a href="privacy.html">Privacy Policy</a>
+      </p>
+    </footer>
+  </div>
+</body>
+</html>
