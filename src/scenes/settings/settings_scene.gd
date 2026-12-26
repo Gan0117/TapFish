@@ -7,7 +7,7 @@ signal sfx_requested(sfx_name: String, pitch_scale: float)
 signal replay_tutorial_requested()
 signal account_deleted()
 
-const PRIVACY_POLICY_URL: String = "https://gan0117.github.io/TapFish/privacy.html"
+const PRIVACY_POLICY_URL: String = "https://tapfish-docs.vercel.app/privacy.html"
 
 var _suppress_save: bool = false
 var _is_deleting: bool = false
