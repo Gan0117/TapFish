@@ -11,17 +11,17 @@ const UI_DIR: String = "res://assets/art/ui/"
 const TUTORIAL_STEPS: Array[Dictionary] = [
 	{
 		"title": "1. Hold to Cast",
-		"body": "Press and hold in the lower water zone to charge your cast.\n\nRelease inside the gold sweet spot for a better catch!",
+		"body": "Hold to charge the damped meter beside you.\n\nStronger casts reach further for rarer & bigger fish!",
 		"icon": "bobber_water.png",
 	},
 	{
-		"title": "2. Tap on Bite (!)",
-		"body": "When your bobber splashes and '!' appears, tap quickly to hook the fish.\n\nIf you miss a bite, your bait is kept safely!",
+		"title": "2. Wait & Watch",
+		"body": "Breathe easy by the pier and watch the bobber ripples until '!' appears.\n\nIf you miss a bite, your bait stays safe!",
 		"icon": "alert_bang.png",
 	},
 	{
-		"title": "3. Reel It In!",
-		"body": "Hold to lift the green Catch Bar and release to let it drop.\n\nKeep the fish inside the bar until the meter fills!",
+		"title": "3. Tap to Catch!",
+		"body": "Just one tap when '!' pops up reels the fish straight in.\n\nNo stress — enjoy the cozy view!",
 		"icon": "icon_fish.png",
 	},
 ]

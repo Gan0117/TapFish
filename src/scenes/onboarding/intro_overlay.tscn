@@ -1,0 +1,108 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/scenes/onboarding/intro_overlay.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/art/fish/fish_golden_carp.png" id="2_carp"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_emblem_ring"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(0.11, 0.25, 0.30, 0.85)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 4
+border_color = Color(0.93, 0.73, 0.29, 0.95)
+corner_radius_top_left = 64
+corner_radius_top_right = 64
+corner_radius_bottom_right = 64
+corner_radius_bottom_left = 64
+anti_aliasing = false
+
+[node name="IntroOverlay" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.075, 0.165, 0.205, 1)
+
+[node name="CenterWrapper" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120.0
+offset_top = -110.0
+offset_right = 120.0
+offset_bottom = 110.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ContentGroup" type="VBoxContainer" parent="CenterWrapper"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(120, 110)
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="EmblemFrame" type="PanelContainer" parent="CenterWrapper/ContentGroup"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_emblem_ring")
+
+[node name="EmblemSlot" type="Control" parent="CenterWrapper/ContentGroup/EmblemFrame"]
+custom_minimum_size = Vector2(88, 88)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Emblem" type="TextureRect" parent="CenterWrapper/ContentGroup/EmblemFrame/EmblemSlot"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_carp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleLabel" type="Label" parent="CenterWrapper/ContentGroup"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.82, 0.34, 1)
+theme_override_colors/font_outline_color = Color(0.11, 0.08, 0.05, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 32
+text = "TapFish"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="CenterWrapper/ContentGroup"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.93, 0.92, 0.92)
+theme_override_colors/font_outline_color = Color(0.05, 0.11, 0.14, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 13
+text = "Cast · Relax · Collect"
+horizontal_alignment = 1

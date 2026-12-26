@@ -481,29 +481,27 @@ func _on_buy_pressed(item_type: String, item_id: String, item_name: String, quan
 
 func _format_item_stats(item_type: String, item: Dictionary) -> String:
 	var parts: Array[String] = []
+	var luck_pct: int = int(round(float(item.get("rarity_luck", 0.0)) * 100.0))
+	var window_bonus: float = float(item.get("bite_window_bonus", 0.0))
+	var bite_pct: int = int(round((float(item.get("bite_speed_mult", 1.0)) - 1.0) * 100.0))
 	if item_type == "pole":
-		var bar_pct: int = int(round((float(item.get("catch_bar_size", 1.0)) - 1.0) * 100.0))
-		var luck_pct: int = int(round(float(item.get("rarity_luck", 0.0)) * 100.0))
-		var ctrl_pct: int = int(round(float(item.get("control", 0.0)) * 100.0))
-		if bar_pct > 0:
-			parts.append("Bar +%d%%" % bar_pct)
-		if ctrl_pct > 0:
-			parts.append("Ctrl +%d%%" % ctrl_pct)
 		if luck_pct > 0:
 			parts.append("Luck +%d%%" % luck_pct)
+		if window_bonus > 0.001:
+			parts.append("Bite Window +%.2fs" % window_bonus)
+		if bite_pct > 0:
+			parts.append("Bite Speed +%d%%" % bite_pct)
 		if parts.is_empty():
 			parts.append("Starter rod")
 	else:
-		var bite_pct: int = int(round((float(item.get("bite_speed_mult", 1.0)) - 1.0) * 100.0))
-		var drain_pct: int = int(round(float(item.get("drain_reduction", 0.0)) * 100.0))
 		var rb: Dictionary = item.get("rarity_bonus", {}) if item.get("rarity_bonus", {}) is Dictionary else {}
 		var rare_pct: int = int(round(float(rb.get("rare", 0.0)) * 100.0))
 		if bite_pct > 0:
-			parts.append("Bite +%d%%" % bite_pct)
+			parts.append("Bite Speed +%d%%" % bite_pct)
+		if window_bonus > 0.001:
+			parts.append("Bite Window +%.2fs" % window_bonus)
 		if rare_pct > 0:
 			parts.append("Rare +%d%%" % rare_pct)
-		if drain_pct > 0:
-			parts.append("Drain -%d%%" % drain_pct)
 		if parts.is_empty():
 			parts.append("Standard float")
 	return " · ".join(parts)

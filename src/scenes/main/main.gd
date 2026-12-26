@@ -1,13 +1,22 @@
 class_name MainScene
 extends Control
-## Root TapFish portrait shell (360x640).
-## Hosts Top HUD, Center Content Stack (Fishing / Market / Fishdex / Wardrobe / Community / Settings),
-## Bottom Navigation Bar, AudioManager, Toast overlay, AgeGateOverlay, and OnboardingOverlay.
+## Root TapFish portrait shell (360x640, v0.6 top-down pixel sandbox).
+## FishingScene runs full-bleed behind a minimal floating TopHud (Avatar/Lv | Biome Pill | [≡] Menu).
+## Secondary views (Market, Fishdex, Wardrobe, Community, Settings) open cleanly below TopHud
+## with a slim "← Back to Pier" footer bar.
+
+const AVATAR_DIR: String = "res://assets/art/avatars/"
 
 const WEATHER_COLORS: Dictionary = {
-	"sunny": Color(1.0, 0.88, 0.42, 1.0),
-	"rainy": Color(0.55, 0.78, 0.98, 1.0),
-	"stormy": Color(0.80, 0.66, 1.0, 1.0),
+	"sunny": Color(0.56, 0.36, 0.06, 1.0),
+	"rainy": Color(0.16, 0.38, 0.68, 1.0),
+	"stormy": Color(0.42, 0.22, 0.66, 1.0),
+}
+
+const BIOME_PILL_LABELS: Dictionary = {
+	"biome_pond": "Lake ▾",
+	"biome_river": "River ▾",
+	"biome_ocean": "Ocean ▾",
 }
 
 const TOAST_ACCENTS: Dictionary = {
@@ -17,36 +26,54 @@ const TOAST_ACCENTS: Dictionary = {
 	"achievement": Color(0.68, 0.48, 0.10, 0.98),
 }
 
+const DRAWER_WIDTH: float = 252.0
+
 var _current_route: String = "fishing"
 var _toast_timer: float = 0.0
 var _toast_queue: Array[Dictionary] = []
+var _drawer_tween: Tween = null
+var _is_drawer_open: bool = false
 
 @onready var audio_manager: AudioManager = $AudioManager
 @onready var safe_area: MarginContainer = $SafeArea
 
-# Top HUD
-@onready var coins_label: Label = $SafeArea/RootLayout/TopHud/HudVBox/RowTop/CoinPill/CoinRow/CoinsLabel
-@onready var level_label: Label = $SafeArea/RootLayout/TopHud/HudVBox/RowTop/LevelBox/LevelLabel
-@onready var xp_bar: ProgressBar = $SafeArea/RootLayout/TopHud/HudVBox/RowTop/LevelBox/XpBar
-@onready var biome_pill_btn: Button = $SafeArea/RootLayout/TopHud/HudVBox/RowTop/BiomePillBtn
-@onready var time_label: Label = $SafeArea/RootLayout/TopHud/HudVBox/RowBottom/TimeLabel
-@onready var weather_label: Label = $SafeArea/RootLayout/TopHud/HudVBox/RowBottom/WeatherLabel
+# Full-bleed fishing view
+@onready var fishing_scene: FishingScene = $FishingScene
 
-# Content stack
-@onready var fishing_scene: FishingScene = $SafeArea/RootLayout/ContentArea/FishingScene
-@onready var market_scene: MarketScene = $SafeArea/RootLayout/ContentArea/MarketScene
-@onready var fishdex_scene: FishdexScene = $SafeArea/RootLayout/ContentArea/FishdexScene
-@onready var wardrobe_scene: WardrobeScene = $SafeArea/RootLayout/ContentArea/WardrobeScene
-@onready var community_scene: CommunityScene = $SafeArea/RootLayout/ContentArea/CommunityScene
-@onready var settings_scene: SettingsScene = $SafeArea/RootLayout/ContentArea/SettingsScene
+# Minimal Top HUD
+@onready var hud_avatar_icon: TextureRect = $SafeArea/RootLayout/TopHud/RowTop/PlayerCluster/AvatarFrame/HudAvatarIcon
+@onready var level_label: Label = $SafeArea/RootLayout/TopHud/RowTop/PlayerCluster/LevelLabel
+@onready var biome_pill_btn: Button = $SafeArea/RootLayout/TopHud/RowTop/BiomePillBtn
+@onready var menu_btn: Button = $SafeArea/RootLayout/TopHud/RowTop/MenuBtn
 
-# Bottom nav (6 views)
-@onready var fish_nav_btn: Button = $SafeArea/RootLayout/BottomNav/NavRow/FishNavBtn
-@onready var market_nav_btn: Button = $SafeArea/RootLayout/BottomNav/NavRow/MarketNavBtn
-@onready var fishdex_nav_btn: Button = $SafeArea/RootLayout/BottomNav/NavRow/FishdexNavBtn
-@onready var wardrobe_nav_btn: Button = $SafeArea/RootLayout/BottomNav/NavRow/WardrobeNavBtn
-@onready var community_nav_btn: Button = $SafeArea/RootLayout/BottomNav/NavRow/CommunityNavBtn
-@onready var settings_nav_btn: Button = $SafeArea/RootLayout/BottomNav/NavRow/SettingsNavBtn
+# Secondary view stack & Back footer
+@onready var sub_view_area: Control = $SafeArea/RootLayout/SubViewArea
+@onready var market_scene: MarketScene = $SafeArea/RootLayout/SubViewArea/MarketScene
+@onready var fishdex_scene: FishdexScene = $SafeArea/RootLayout/SubViewArea/FishdexScene
+@onready var wardrobe_scene: WardrobeScene = $SafeArea/RootLayout/SubViewArea/WardrobeScene
+@onready var community_scene: CommunityScene = $SafeArea/RootLayout/SubViewArea/CommunityScene
+@onready var settings_scene: SettingsScene = $SafeArea/RootLayout/SubViewArea/SettingsScene
+@onready var back_bar: PanelContainer = $SafeArea/RootLayout/BackBar
+@onready var back_to_pier_btn: Button = $SafeArea/RootLayout/BackBar/BackToPierBtn
+
+# Right-side Hamburger Menu Drawer
+@onready var menu_drawer_overlay: Control = $MenuDrawerOverlay
+@onready var drawer_backdrop: ColorRect = $MenuDrawerOverlay/Backdrop
+@onready var drawer_backdrop_btn: Button = $MenuDrawerOverlay/BackdropBtn
+@onready var drawer_panel: PanelContainer = $MenuDrawerOverlay/DrawerPanel
+@onready var close_drawer_btn: Button = $MenuDrawerOverlay/DrawerPanel/DrawerVBox/HeaderRow/CloseDrawerBtn
+@onready var coins_label: Label = $MenuDrawerOverlay/DrawerPanel/DrawerVBox/SummaryCard/SummaryVBox/CoinsRow/CoinsLabel
+@onready var weather_label: Label = $MenuDrawerOverlay/DrawerPanel/DrawerVBox/SummaryCard/SummaryVBox/CoinsRow/WeatherLabel
+@onready var time_label: Label = $MenuDrawerOverlay/DrawerPanel/DrawerVBox/SummaryCard/SummaryVBox/TimeLabel
+@onready var drawer_level_label: Label = $MenuDrawerOverlay/DrawerPanel/DrawerVBox/SummaryCard/SummaryVBox/XpRow/DrawerLevelLabel
+@onready var xp_bar: ProgressBar = $MenuDrawerOverlay/DrawerPanel/DrawerVBox/SummaryCard/SummaryVBox/XpRow/XpBar
+
+@onready var fish_nav_btn: Button = $MenuDrawerOverlay/DrawerPanel/DrawerVBox/NavScroll/NavList/FishNavBtn
+@onready var market_nav_btn: Button = $MenuDrawerOverlay/DrawerPanel/DrawerVBox/NavScroll/NavList/MarketNavBtn
+@onready var fishdex_nav_btn: Button = $MenuDrawerOverlay/DrawerPanel/DrawerVBox/NavScroll/NavList/FishdexNavBtn
+@onready var wardrobe_nav_btn: Button = $MenuDrawerOverlay/DrawerPanel/DrawerVBox/NavScroll/NavList/WardrobeNavBtn
+@onready var community_nav_btn: Button = $MenuDrawerOverlay/DrawerPanel/DrawerVBox/NavScroll/NavList/CommunityNavBtn
+@onready var settings_nav_btn: Button = $MenuDrawerOverlay/DrawerPanel/DrawerVBox/NavScroll/NavList/SettingsNavBtn
 
 # Overlays
 @onready var toast_panel: PanelContainer = $ToastLayer/ToastPanel
@@ -54,6 +81,7 @@ var _toast_queue: Array[Dictionary] = []
 @onready var toast_label: Label = $ToastLayer/ToastPanel/ToastRow/ToastLabel
 @onready var age_gate_overlay: AgeGateOverlay = $AgeGateOverlay
 @onready var onboarding_overlay: OnboardingOverlay = $OnboardingOverlay
+@onready var intro_overlay: IntroOverlay = $IntroOverlay
 
 
 func _ready() -> void:
@@ -61,7 +89,13 @@ func _ready() -> void:
 	_connect_signals()
 	_refresh_hud_from_state()
 	navigate_to("fishing")
-	_check_startup_gates()
+	AppContainer.set_active_simulation(false)
+	intro_overlay.play_intro()
+
+
+func _exit_tree() -> void:
+	if _drawer_tween != null and _drawer_tween.is_valid():
+		_drawer_tween.kill()
 
 
 func _process(delta: float) -> void:
@@ -90,15 +124,37 @@ func _apply_safe_area_insets() -> void:
 	safe_area.add_theme_constant_override("margin_top", top_in)
 	safe_area.add_theme_constant_override("margin_right", right_in)
 	safe_area.add_theme_constant_override("margin_bottom", bottom_in)
+	var sb: StyleBoxFlat = drawer_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	if sb != null:
+		sb.content_margin_top = float(maxi(14, top_in + 8))
+		sb.content_margin_bottom = float(maxi(14, bottom_in + 8))
 
 
 func _connect_signals() -> void:
 	biome_pill_btn.pressed.connect(func() -> void:
 		audio_manager.play_sfx("ui_click")
+		_close_menu_drawer()
 		if _current_route != "fishing":
 			navigate_to("fishing")
 		fishing_scene.open_biome_selector()
 	)
+	menu_btn.pressed.connect(func() -> void:
+		audio_manager.play_sfx("ui_click")
+		_toggle_menu_drawer()
+	)
+	close_drawer_btn.pressed.connect(func() -> void:
+		audio_manager.play_sfx("ui_click", 0.95)
+		_close_menu_drawer()
+	)
+	drawer_backdrop_btn.pressed.connect(func() -> void:
+		audio_manager.play_sfx("ui_click", 0.95)
+		_close_menu_drawer()
+	)
+	back_to_pier_btn.pressed.connect(func() -> void:
+		audio_manager.play_sfx("ui_click")
+		navigate_to("fishing")
+	)
+
 	fish_nav_btn.pressed.connect(func() -> void:
 		audio_manager.play_sfx("ui_click")
 		navigate_to("fishing")
@@ -139,15 +195,66 @@ func _connect_signals() -> void:
 
 	age_gate_overlay.gate_passed.connect(_on_age_gate_passed)
 	onboarding_overlay.onboarding_finished.connect(_on_onboarding_finished)
+	intro_overlay.intro_finished.connect(_check_startup_gates)
 
 	EventBus.coins_changed.connect(_on_coins_changed)
 	EventBus.xp_changed.connect(_on_xp_changed)
 	EventBus.level_up.connect(_on_level_up)
 	EventBus.world_time_changed.connect(_on_world_time_changed)
 	EventBus.biome_changed.connect(_on_biome_changed)
+	EventBus.loadout_changed.connect(_on_loadout_changed)
 	EventBus.toast_requested.connect(_on_toast_requested)
 	EventBus.achievement_unlocked.connect(_on_achievement_unlocked)
 	EventBus.navigate_requested.connect(navigate_to)
+
+
+func _toggle_menu_drawer() -> void:
+	if _is_drawer_open:
+		_close_menu_drawer()
+	else:
+		_open_menu_drawer()
+
+
+func _open_menu_drawer() -> void:
+	_refresh_hud_from_state()
+	var was_visible: bool = menu_drawer_overlay.visible
+	_is_drawer_open = true
+	menu_drawer_overlay.visible = true
+	if _drawer_tween != null and _drawer_tween.is_valid():
+		_drawer_tween.kill()
+	if DisplayServer.get_name() == "headless":
+		drawer_panel.offset_left = -DRAWER_WIDTH
+		drawer_panel.offset_right = 0.0
+		drawer_backdrop.color.a = 0.56
+		return
+	if not was_visible:
+		drawer_panel.offset_left = 0.0
+		drawer_panel.offset_right = DRAWER_WIDTH
+		drawer_backdrop.color.a = 0.0
+	_drawer_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_drawer_tween.tween_property(drawer_panel, "offset_left", -DRAWER_WIDTH, 0.22)
+	_drawer_tween.tween_property(drawer_panel, "offset_right", 0.0, 0.22)
+	_drawer_tween.tween_property(drawer_backdrop, "color:a", 0.56, 0.22)
+
+
+func _close_menu_drawer(instant: bool = false) -> void:
+	_is_drawer_open = false
+	if _drawer_tween != null and _drawer_tween.is_valid():
+		_drawer_tween.kill()
+	if instant or DisplayServer.get_name() == "headless" or not menu_drawer_overlay.visible:
+		drawer_panel.offset_left = 0.0
+		drawer_panel.offset_right = DRAWER_WIDTH
+		drawer_backdrop.color.a = 0.0
+		menu_drawer_overlay.visible = false
+		return
+	_drawer_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	_drawer_tween.tween_property(drawer_panel, "offset_left", 0.0, 0.18)
+	_drawer_tween.tween_property(drawer_panel, "offset_right", DRAWER_WIDTH, 0.18)
+	_drawer_tween.tween_property(drawer_backdrop, "color:a", 0.0, 0.18)
+	_drawer_tween.finished.connect(func() -> void:
+		if not _is_drawer_open:
+			menu_drawer_overlay.visible = false
+	)
 
 
 func _check_startup_gates() -> void:
@@ -179,15 +286,21 @@ func _proceed_to_onboarding_or_play() -> void:
 		onboarding_overlay.open_flow(need_starter, need_tutorial)
 	else:
 		AppContainer.set_active_simulation(true)
+		_refresh_hud_avatar()
+		fishing_scene.play_walk_in()
 
 
 func _on_onboarding_finished() -> void:
 	AppContainer.set_active_simulation(true)
+	_refresh_hud_avatar()
 	fishing_scene.refresh_all()
+	navigate_to("fishing")
+	fishing_scene.play_walk_in()
 
 
-## Switches the center view stack between active routes.
+## Switches exclusively across the 6 views: fishing, market, fishdex, wardrobe, community, settings.
 func navigate_to(route: String) -> void:
+	_close_menu_drawer()
 	var normalized: String = route.to_lower()
 	match normalized:
 		"fishing":
@@ -220,6 +333,9 @@ func navigate_to(route: String) -> void:
 	var show_settings: bool = (_current_route == "settings")
 
 	fishing_scene.visible = show_fish
+	sub_view_area.visible = not show_fish
+	back_bar.visible = not show_fish
+
 	market_scene.visible = show_market
 	fishdex_scene.visible = show_dex
 	wardrobe_scene.visible = show_wardrobe
@@ -250,7 +366,7 @@ func navigate_to(route: String) -> void:
 		var btn: Button = p[0] as Button
 		var active: bool = bool(p[1])
 		btn.button_pressed = active
-		btn.modulate = Color(1, 1, 1, 1) if active else Color(0.78, 0.72, 0.66, 1)
+		btn.modulate = Color(1, 1, 1, 1) if active else Color(0.84, 0.78, 0.72, 1)
 
 
 func _refresh_hud_from_state() -> void:
@@ -258,6 +374,7 @@ func _refresh_hud_from_state() -> void:
 		return
 	var ps: PlayerState = AppContainer.player_state
 	_on_coins_changed(ps.coins)
+	_refresh_hud_avatar()
 
 	var xp_base: float = float(AppContainer.content_db.get_tuning_value("xp_curve_base", 50.0))
 	var xp_exp: float = float(AppContainer.content_db.get_tuning_value("xp_curve_exponent", 1.45))
@@ -271,12 +388,28 @@ func _refresh_hud_from_state() -> void:
 		_on_world_time_changed(AppContainer.get_world_snapshot())
 
 
+func _refresh_hud_avatar() -> void:
+	if AppContainer.player_state == null:
+		return
+	var animal_id: String = String(AppContainer.player_state.equipped_loadout.get("animal_id", "animal_cat"))
+	var tex_path: String = "%s%s.png" % [AVATAR_DIR, animal_id]
+	if ResourceLoader.exists(tex_path):
+		hud_avatar_icon.texture = load(tex_path) as Texture2D
+
+
+func _on_loadout_changed(slot_key: String, _item_id: String) -> void:
+	if slot_key == "animal_id":
+		_refresh_hud_avatar()
+
+
 func _on_coins_changed(new_coins: int) -> void:
 	coins_label.text = str(new_coins)
 
 
 func _on_xp_changed(new_xp: int, required_xp: int, level: int) -> void:
-	level_label.text = "Lv %d" % level
+	var txt: String = "Lv %d" % level
+	level_label.text = txt
+	drawer_level_label.text = txt
 	xp_bar.max_value = maxf(1.0, float(required_xp))
 	xp_bar.value = clampf(float(new_xp), 0.0, float(required_xp))
 
@@ -286,12 +419,15 @@ func _on_level_up(new_level: int) -> void:
 
 
 func _on_biome_changed(biome_id: String) -> void:
+	if BIOME_PILL_LABELS.has(biome_id):
+		biome_pill_btn.text = String(BIOME_PILL_LABELS[biome_id])
+		return
 	if AppContainer.content_db == null:
-		biome_pill_btn.text = "Pond"
+		biome_pill_btn.text = "Lake ▾"
 		return
 	var biome_def: Dictionary = AppContainer.content_db.get_biome(biome_id)
 	var full_name: String = String(biome_def.get("name", biome_id))
-	biome_pill_btn.text = full_name.replace("Whispering ", "").replace("Mossbrook ", "")
+	biome_pill_btn.text = "%s ▾" % full_name.replace("Whispering ", "").replace("Mossbrook ", "")
 
 
 func _on_world_time_changed(snapshot: Dictionary) -> void:
@@ -299,9 +435,17 @@ func _on_world_time_changed(snapshot: Dictionary) -> void:
 	var day: int = int(snapshot.get("day", 1))
 	var time_str: String = String(snapshot.get("formatted_time", "07:00"))
 	var weather: String = String(snapshot.get("weather", "sunny"))
-	time_label.text = "%s · D%d · %s" % [season, day, time_str]
+	var is_harvest: bool = bool(snapshot.get("bumper_harvest", false))
+	var text_str: String = "%s · D%d · %s" % [season, day, time_str]
+	if is_harvest:
+		var mins: int = maxi(1, int(ceil(float(snapshot.get("bumper_harvest_minutes_left", 0.0)))))
+		text_str += " · ★ Harvest %dm" % mins
+		time_label.add_theme_color_override("font_color", Color(0.72, 0.44, 0.04, 1.0))
+	else:
+		time_label.add_theme_color_override("font_color", Color(0.32, 0.21, 0.12, 1.0))
+	time_label.text = text_str
 	weather_label.text = weather.capitalize()
-	weather_label.add_theme_color_override("font_color", WEATHER_COLORS.get(weather, Color.WHITE))
+	weather_label.add_theme_color_override("font_color", WEATHER_COLORS.get(weather, Color(0.32, 0.21, 0.12, 1.0)))
 
 
 func _on_toast_requested(message: String, kind: String) -> void:

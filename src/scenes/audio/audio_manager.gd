@@ -4,6 +4,7 @@ extends Node
 ## Reads audio/haptics settings from AppContainer.player_state and reacts to EventBus.
 
 const BGM_PATH: String = "res://assets/audio/bgm_cozy_pond.wav"
+const BGM_BUMPER_HARVEST_PATH: String = "res://assets/audio/bgm_bumper_harvest.wav"
 const SFX_PATHS: Dictionary = {
 	"cast": "res://assets/audio/sfx_cast.wav",
 	"splash": "res://assets/audio/sfx_splash.wav",
@@ -26,13 +27,18 @@ var _music_vol: float = 0.7
 var _sfx_vol: float = 0.85
 var _haptics_enabled: bool = true
 var _last_coins: int = 0
+var _cozy_bgm_stream: AudioStream = null
+var _harvest_bgm_stream: AudioStream = null
+var _is_bumper_harvest_bgm: bool = false
 
 
 func _ready() -> void:
 	_setup_players()
 	_preload_sfx()
+	_preload_bgm()
 	_apply_player_settings()
 	_connect_signals()
+	_is_bumper_harvest_bgm = AppContainer.is_bumper_harvest()
 	_start_bgm()
 
 
@@ -59,21 +65,56 @@ func _preload_sfx() -> void:
 				_sfx_cache[sfx_name] = stream
 
 
-func _start_bgm() -> void:
-	if not ResourceLoader.exists(BGM_PATH):
-		return
-	var stream: AudioStream = load(BGM_PATH) as AudioStream
+func _preload_bgm() -> void:
+	_cozy_bgm_stream = _load_looping_wav(BGM_PATH)
+	_harvest_bgm_stream = _load_looping_wav(BGM_BUMPER_HARVEST_PATH)
+
+
+func _load_looping_wav(path: String) -> AudioStream:
+	if not ResourceLoader.exists(path):
+		return null
+	var stream: AudioStream = load(path) as AudioStream
 	if stream == null:
-		return
+		return null
 	if stream is AudioStreamWAV:
 		var wav: AudioStreamWAV = stream as AudioStreamWAV
 		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		wav.loop_begin = 0
 		wav.loop_end = int(wav.get_length() * float(wav.mix_rate))
+	return stream
+
+
+func _start_bgm() -> void:
+	var stream: AudioStream = _harvest_bgm_stream if _is_bumper_harvest_bgm else _cozy_bgm_stream
+	if stream == null:
+		stream = _cozy_bgm_stream
+	if stream == null:
+		return
 	_bgm_player.stream = stream
 	_update_bgm_volume()
 	if _music_vol > 0.001:
 		_bgm_player.play()
+
+
+## Switches BGM cleanly between cozy pond loop and Bumper Harvest 140 BPM hyper loop.
+func set_bumper_harvest_music(active: bool) -> void:
+	var target_stream: AudioStream = _harvest_bgm_stream if active else _cozy_bgm_stream
+	if target_stream == null:
+		target_stream = _cozy_bgm_stream
+	var changed: bool = (_is_bumper_harvest_bgm != active)
+	_is_bumper_harvest_bgm = active
+	if _bgm_player == null or target_stream == null:
+		return
+	if not changed and _bgm_player.stream == target_stream:
+		if _music_vol > 0.001 and not _bgm_player.playing:
+			_bgm_player.play()
+		return
+	_bgm_player.stream = target_stream
+	_update_bgm_volume()
+	if _music_vol > 0.001:
+		_bgm_player.play()
+	elif _bgm_player.playing:
+		_bgm_player.stop()
 
 
 func _apply_player_settings() -> void:
@@ -112,6 +153,7 @@ func _connect_signals() -> void:
 	EventBus.coins_changed.connect(_on_coins_changed)
 	EventBus.level_up.connect(_on_level_up)
 	EventBus.settings_changed.connect(_on_settings_changed)
+	EventBus.bumper_harvest_changed.connect(_on_bumper_harvest_changed)
 
 
 ## Plays a named SFX clip using the pooled AudioStreamPlayers.
@@ -178,3 +220,7 @@ func _on_level_up(_new_level: int) -> void:
 
 func _on_settings_changed(settings: Dictionary) -> void:
 	_update_from_settings(settings)
+
+
+func _on_bumper_harvest_changed(active: bool) -> void:
+	set_bumper_harvest_music(active)
