@@ -89,6 +89,7 @@ func _run_all_tests() -> void:
 	_test_v06_contracts_and_assets()
 	_test_v062_bumper_harvest_and_audio(content_db)
 	_test_scenes_and_fishing_state_machine()
+	_test_phase_a_store_launch(content_db)
 
 	var elapsed_ms: int = Time.get_ticks_msec() - start_ms
 	print("")
@@ -1687,6 +1688,178 @@ func _smoke_check_scene(scene_path: String, label: String, props: Array[String])
 		_assert_true(inst.get(prop) != null, "%s.%s != null" % [label, prop])
 	root.remove_child(inst)
 	inst.free()
+
+
+# ---------------------------------------------------------------------------
+# 11. Phase A Store-Launch QA Checks
+# ---------------------------------------------------------------------------
+func _test_phase_a_store_launch(content_db: ContentDB) -> void:
+	_begin_group("Phase A Store-Launch QA [Ad-Free v1.0 / Account Deletion / Supabase / Store Assets]")
+
+	# 1. v1.0 Ad-Free Flag (data/tuning.json + AppContainer + CommunityScene)
+	_assert_true(content_db.tuning.has("ads_enabled"), "data/tuning.json defines 'ads_enabled' key")
+	_assert_false(bool(content_db.get_tuning_value("ads_enabled", true)), "data/tuning.json has ads_enabled == false")
+
+	var app: Node = root.get_node_or_null("AppContainer")
+	_assert_true(app != null, "AppContainer autoload exists for Phase A checks")
+	if app != null:
+		_assert_true(app.has_method("is_ads_enabled"), "AppContainer exposes is_ads_enabled()")
+		_assert_false(bool(app.call("is_ads_enabled")), "AppContainer.is_ads_enabled() == false")
+
+	var comm_packed: PackedScene = load("res://src/scenes/community/community_scene.tscn") as PackedScene
+	_assert_true(comm_packed != null, "CommunityScene loaded for ad-free UI check")
+	if comm_packed != null:
+		var comm: Node = comm_packed.instantiate()
+		root.add_child(comm)
+		comm.call("refresh")
+		var bonus_btn: CanvasItem = comm.get("bonus_tab_btn") as CanvasItem
+		var bonus_v: CanvasItem = comm.get("bonus_view") as CanvasItem
+		_assert_true(bonus_btn != null and not bonus_btn.visible, "CommunityScene hides bonus_tab_btn when ads_enabled == false")
+		_assert_true(bonus_v != null and not bonus_v.visible, "CommunityScene hides bonus_view when ads_enabled == false")
+		# Attempt switching to CommunityTab.BONUS (3) and confirm it remains hidden
+		comm.call("_switch_tab", 3)
+		_assert_true(bonus_btn != null and not bonus_btn.visible, "CommunityScene keeps bonus_tab_btn hidden after _switch_tab(BONUS)")
+		_assert_true(bonus_v != null and not bonus_v.visible, "CommunityScene keeps bonus_view hidden after _switch_tab(BONUS)")
+		root.remove_child(comm)
+		comm.free()
+
+	# 2. Account Deletion & Privacy UI (SettingsScene + AppContainer)
+	var settings_packed: PackedScene = load("res://src/scenes/settings/settings_scene.tscn") as PackedScene
+	_assert_true(settings_packed != null, "SettingsScene loaded for privacy/deletion UI check")
+	if settings_packed != null:
+		var st: Node = settings_packed.instantiate()
+		root.add_child(st)
+		for prop: String in [
+			"privacy_btn",
+			"delete_account_btn",
+			"delete_confirm_modal",
+			"confirm_delete_btn",
+			"cancel_delete_btn",
+		]:
+			_assert_true(st.get(prop) != null, "SettingsScene.%s != null" % prop)
+		var del_modal: CanvasItem = st.get("delete_confirm_modal") as CanvasItem
+		_assert_true(del_modal != null and not del_modal.visible, "SettingsScene.delete_confirm_modal hidden by default")
+		_assert_true(st.has_signal("account_deleted"), "SettingsScene exposes 'account_deleted' signal")
+		root.remove_child(st)
+		st.free()
+
+	if app != null:
+		_assert_true(app.has_method("delete_account_and_reset"), "AppContainer exposes delete_account_and_reset()")
+		var orig_repo: Variant = app.get("repository")
+		var orig_state: Variant = app.get("player_state")
+		var orig_clock: Variant = app.get("world_clock")
+		var orig_online: Variant = app.get("online_service")
+		var orig_ad: Variant = app.get("ad_service")
+
+		_cleanup_db_files(TEST_FLOWS_DB_PATH)
+		var del_repo: SQLiteRepository = SQLiteRepository.new(TEST_FLOWS_DB_PATH, TEST_FALLBACK_PATH)
+		app.call("initialize_services", del_repo, 202607)
+		# Use MockOnlineService so no real user://supabase_session.json is touched.
+		app.set("online_service", MockOnlineService.new())
+
+		var ps: PlayerState = app.get("player_state") as PlayerState
+		ps.coins = 777
+		ps.add_fish("fish_carp", "large", 3, false)
+		ps.record_fishdex("fish_carp", "large", "common", "Spring Day 1 08:00")
+		ps.account_linked = true
+		ps.account_id = "acct_del_test_1"
+		ps.friend_code = "TF-DEL1"
+		ps.age_verified = true
+		ps.under_13_blocked = false
+
+		var del_res1: Dictionary = app.call("delete_account_and_reset") as Dictionary
+		_assert_true(bool(del_res1.get("ok", false)), "delete_account_and_reset() returns ok=true (normal user)")
+		_assert_eq(ps.coins, 0, "delete_account_and_reset() clears coins to 0")
+		_assert_eq(ps.inventory.size(), 0, "delete_account_and_reset() clears inventory")
+		_assert_eq(ps.fishdex_entries.size(), 0, "delete_account_and_reset() clears fishdex_entries")
+		_assert_false(ps.account_linked, "delete_account_and_reset() clears account_linked")
+		_assert_eq(ps.account_id, "", "delete_account_and_reset() clears account_id")
+		_assert_eq(ps.friend_code, "", "delete_account_and_reset() clears friend_code")
+		_assert_false(ps.under_13_blocked, "delete_account_and_reset() leaves under_13_blocked false when unset")
+
+		# Repopulate with under_13_blocked == true and confirm block is preserved
+		ps.coins = 333
+		ps.add_fish("fish_koi", "small", 1, false)
+		ps.record_fishdex("fish_koi", "small", "rare", "Spring Day 2 09:00")
+		ps.account_linked = true
+		ps.age_verified = false
+		ps.under_13_blocked = true
+
+		var del_res2: Dictionary = app.call("delete_account_and_reset") as Dictionary
+		_assert_true(bool(del_res2.get("ok", false)), "delete_account_and_reset() returns ok=true (under-13 blocked)")
+		_assert_eq(ps.coins, 0, "delete_account_and_reset() clears coins while under_13_blocked")
+		_assert_eq(ps.inventory.size(), 0, "delete_account_and_reset() clears inventory while under_13_blocked")
+		_assert_eq(ps.fishdex_entries.size(), 0, "delete_account_and_reset() clears fishdex while under_13_blocked")
+		_assert_false(ps.account_linked, "delete_account_and_reset() clears account_linked while under_13_blocked")
+		_assert_true(ps.under_13_blocked, "delete_account_and_reset() preserves under_13_blocked == true")
+		_assert_false(ps.age_verified, "delete_account_and_reset() keeps age_verified == false when under_13_blocked")
+
+		del_repo.close()
+		_cleanup_db_files(TEST_FLOWS_DB_PATH)
+		_remove_user_file(TEST_FALLBACK_PATH)
+		app.set("repository", orig_repo)
+		app.set("player_state", orig_state)
+		app.set("world_clock", orig_clock)
+		app.set("online_service", orig_online)
+		app.set("ad_service", orig_ad)
+
+	# 3. Live Supabase Auth / Deletion Artifacts & Helpers
+	var mig_path: String = "res://supabase/migrations/003_account_deletion.sql"
+	_assert_true(FileAccess.file_exists(mig_path), "Migration file exists: %s" % mig_path)
+	var mig_text: String = ""
+	if FileAccess.file_exists(mig_path):
+		var mig_file: FileAccess = FileAccess.open(mig_path, FileAccess.READ)
+		if mig_file != null:
+			mig_text = mig_file.get_as_text()
+			mig_file.close()
+	_assert_true(mig_text.contains("rpc_delete_my_account"), "003_account_deletion.sql contains rpc_delete_my_account")
+	_assert_true(mig_text.contains("rpc_ensure_profile"), "003_account_deletion.sql contains rpc_ensure_profile")
+
+	var sb_svc: SupabaseOnlineService = SupabaseOnlineService.new()
+	for method_name: String in [
+		"bind_http_host",
+		"sign_in_anonymous_async",
+		"sign_in_email_async",
+		"sign_up_email_async",
+		"call_rpc_async",
+		"delete_account_async",
+		"load_saved_session",
+		"clear_saved_session",
+	]:
+		_assert_true(sb_svc.has_method(method_name), "SupabaseOnlineService exposes %s()" % method_name)
+
+	# 4. Store Assets, Privacy Docs & Export Presets
+	var store_pngs: Array[String] = [
+		"res://assets/store/app_icon_1024.png",
+		"res://assets/store/app_icon_512.png",
+		"res://assets/store/app_icon_adaptive_fg.png",
+		"res://assets/store/app_icon_adaptive_bg.png",
+		"res://assets/store/feature_graphic_1024x500.png",
+	]
+	for png_path: String in store_pngs:
+		var exists: bool = FileAccess.file_exists(png_path)
+		var size_bytes: int = 0
+		if exists:
+			var f: FileAccess = FileAccess.open(png_path, FileAccess.READ)
+			if f != null:
+				size_bytes = f.get_length()
+				f.close()
+		_assert_true(exists and size_bytes > 0, "Store asset exists and is non-empty: %s (%d bytes)" % [png_path, size_bytes])
+
+	var doc_files: Array[String] = [
+		"res://docs/privacy.html",
+		"res://docs/index.html",
+		"res://export_presets.cfg",
+	]
+	for doc_path: String in doc_files:
+		var d_exists: bool = FileAccess.file_exists(doc_path)
+		var d_size: int = 0
+		if d_exists:
+			var df: FileAccess = FileAccess.open(doc_path, FileAccess.READ)
+			if df != null:
+				d_size = df.get_length()
+				df.close()
+		_assert_true(d_exists and d_size > 0, "File exists and is non-empty: %s (%d bytes)" % [doc_path, d_size])
 
 
 # ---------------------------------------------------------------------------
