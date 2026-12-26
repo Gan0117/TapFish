@@ -192,6 +192,11 @@ func _connect_signals() -> void:
 		AppContainer.set_active_simulation(false)
 		onboarding_overlay.open_tutorial_only()
 	)
+	settings_scene.account_deleted.connect(func() -> void:
+		_refresh_hud_from_state()
+		navigate_to("fishing")
+		_check_startup_gates()
+	)
 
 	age_gate_overlay.gate_passed.connect(_on_age_gate_passed)
 	onboarding_overlay.onboarding_finished.connect(_on_onboarding_finished)

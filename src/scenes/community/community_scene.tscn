@@ -83,6 +83,33 @@ theme_type_variation = &"PrimaryButton"
 theme_override_font_sizes/font_size = 11
 text = "Link Account"
 
+[node name="CredsRow" type="HBoxContainer" parent="MainVBox/AccountUnlinkedCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="LinkEmailInput" type="LineEdit" parent="MainVBox/AccountUnlinkedCard/VBox/CredsRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+placeholder_text = "Email (optional)"
+virtual_keyboard_type = 5
+
+[node name="LinkPasswordInput" type="LineEdit" parent="MainVBox/AccountUnlinkedCard/VBox/CredsRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+placeholder_text = "Password"
+secret = true
+
+[node name="AuthHelperLabel" type="Label" parent="MainVBox/AccountUnlinkedCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.32, 0.24, 0.16, 1)
+theme_override_font_sizes/font_size = 11
+text = "Leave email blank for 1-Tap Guest account, or enter email + password to sync across devices."
+autowrap_mode = 2
+
 [node name="AccountLinkedCard" type="PanelContainer" parent="MainVBox"]
 visible = false
 layout_mode = 2

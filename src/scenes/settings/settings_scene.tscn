@@ -166,3 +166,97 @@ theme_override_font_sizes/font_size = 13
 text = "Open Community"
 icon = ExtResource("2_comm")
 expand_icon = true
+
+[node name="AccountCard" type="PanelContainer" parent="MainVBox/Scroll/Content"]
+layout_mode = 2
+
+[node name="AccountVBox" type="VBoxContainer" parent="MainVBox/Scroll/Content/AccountCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="AccountTitle" type="Label" parent="MainVBox/Scroll/Content/AccountCard/AccountVBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "Account & Privacy"
+
+[node name="PrivacyBtn" type="Button" parent="MainVBox/Scroll/Content/AccountCard/AccountVBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Privacy Policy"
+
+[node name="DeleteAccountBtn" type="Button" parent="MainVBox/Scroll/Content/AccountCard/AccountVBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_type_variation = &"DangerButton"
+theme_override_font_sizes/font_size = 13
+text = "Delete Account & Local Data"
+
+[node name="VersionFooterLabel" type="Label" parent="MainVBox/Scroll/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.78, 0.80, 1)
+theme_override_font_sizes/font_size = 11
+text = "TapFish v1.0.0 · com.gan0117.tapfish"
+horizontal_alignment = 1
+
+[node name="DeleteConfirmModal" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.05, 0.04, 0.78)
+
+[node name="Card" type="PanelContainer" parent="DeleteConfirmModal"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -158.0
+offset_top = -124.0
+offset_right = 158.0
+offset_bottom = 124.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="DeleteConfirmModal/Card"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Title" type="Label" parent="DeleteConfirmModal/Card/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderLabel"
+text = "Delete Account & Data?"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="DeleteConfirmModal/Card/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "This permanently deletes your online account and all local fish, coins, and progress. This cannot be undone."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BtnRow" type="HBoxContainer" parent="DeleteConfirmModal/Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="CancelBtn" type="Button" parent="DeleteConfirmModal/Card/VBox/BtnRow"]
+custom_minimum_size = Vector2(96, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+text = "Cancel"
+
+[node name="ConfirmDeleteBtn" type="Button" parent="DeleteConfirmModal/Card/VBox/BtnRow"]
+custom_minimum_size = Vector2(150, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"DangerButton"
+theme_override_font_sizes/font_size = 12
+text = "Permanently Delete"

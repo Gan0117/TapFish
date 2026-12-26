@@ -35,10 +35,14 @@ var _trade_offer_items: Array[Dictionary] = []
 var _trade_request_species_ids: Array[String] = []
 const SIZE_OPTIONS: Array[String] = ["small", "medium", "large"]
 
+var _is_linking: bool = false
+
 # Account banner
 @onready var unlink_card: PanelContainer = $MainVBox/AccountUnlinkedCard
 @onready var link_name_input: LineEdit = $MainVBox/AccountUnlinkedCard/VBox/LinkRow/LinkNameInput
 @onready var link_btn: Button = $MainVBox/AccountUnlinkedCard/VBox/LinkRow/LinkBtn
+@onready var link_email_input: LineEdit = $MainVBox/AccountUnlinkedCard/VBox/CredsRow/LinkEmailInput
+@onready var link_password_input: LineEdit = $MainVBox/AccountUnlinkedCard/VBox/CredsRow/LinkPasswordInput
 
 @onready var linked_card: PanelContainer = $MainVBox/AccountLinkedCard
 @onready var friend_code_label: Label = $MainVBox/AccountLinkedCard/Row/CodeCol/FriendCodeLabel
@@ -98,6 +102,7 @@ const SIZE_OPTIONS: Array[String] = ["small", "medium", "large"]
 func _ready() -> void:
 	_setup_static_options()
 	_connect_signals()
+	_apply_ads_visibility()
 	refresh()
 
 
@@ -177,14 +182,27 @@ func _on_state_updated() -> void:
 
 
 func _switch_tab(tab: CommunityTab) -> void:
+	if tab == CommunityTab.BONUS and not AppContainer.is_ads_enabled():
+		tab = CommunityTab.FRIENDS
 	sfx_requested.emit("ui_click", 1.0)
 	_current_tab = tab
 	refresh()
 
 
+func _apply_ads_visibility() -> void:
+	var ads_on: bool = AppContainer.is_ads_enabled()
+	bonus_tab_btn.visible = ads_on
+	if not ads_on:
+		bonus_view.visible = false
+		ad_preview_modal.visible = false
+		if _current_tab == CommunityTab.BONUS:
+			_current_tab = CommunityTab.FRIENDS
+
+
 func refresh() -> void:
 	if AppContainer.player_state == null or AppContainer.content_db == null:
 		return
+	_apply_ads_visibility()
 	_refresh_account_banner()
 	_update_tab_visuals()
 
@@ -196,7 +214,8 @@ func refresh() -> void:
 		CommunityTab.RANKS:
 			_refresh_ranks_tab()
 		CommunityTab.BONUS:
-			_refresh_bonus_tab()
+			if AppContainer.is_ads_enabled():
+				_refresh_bonus_tab()
 
 
 func _refresh_account_banner() -> void:
@@ -213,10 +232,11 @@ func _refresh_account_banner() -> void:
 
 
 func _update_tab_visuals() -> void:
+	var ads_on: bool = AppContainer.is_ads_enabled()
 	friends_view.visible = (_current_tab == CommunityTab.FRIENDS)
 	trade_view.visible = (_current_tab == CommunityTab.TRADE)
 	ranks_view.visible = (_current_tab == CommunityTab.RANKS)
-	bonus_view.visible = (_current_tab == CommunityTab.BONUS)
+	bonus_view.visible = (ads_on and _current_tab == CommunityTab.BONUS)
 
 	var pairs: Array = [
 		[friends_tab_btn, CommunityTab.FRIENDS],
@@ -232,14 +252,48 @@ func _update_tab_visuals() -> void:
 
 
 func _on_link_account_pressed() -> void:
+	if _is_linking:
+		return
+	_is_linking = true
+	link_btn.disabled = true
+	link_btn.text = "Linking..."
 	sfx_requested.emit("ui_click", 1.05)
+
 	var name_val: String = link_name_input.text.strip_edges()
-	var res: Dictionary = AppContainer.link_account(name_val)
+	var email_val: String = link_email_input.text.strip_edges()
+	var password_val: String = link_password_input.text
+
+	var res: Dictionary = await AppContainer.link_account_async(name_val, email_val, password_val)
+
+	link_btn.disabled = false
+	link_btn.text = "Link Account"
+	_is_linking = false
+
 	if bool(res.get("ok", false)):
-		EventBus.toast_requested.emit("Linked! Code: %s" % String(res.get("friend_code", "")), "achievement")
+		link_password_input.text = ""
+		var is_mock: bool = (AppContainer.online_service != null and AppContainer.online_service.is_mock())
+		var mode_tag: String = "Offline Mock" if is_mock else "Supabase Live"
+		EventBus.toast_requested.emit(
+			"Linked (%s)! Code: %s" % [mode_tag, String(res.get("friend_code", ""))],
+			"achievement"
+		)
 		refresh()
 	else:
-		EventBus.toast_requested.emit("Could not link: %s" % String(res.get("error", "error")), "warn")
+		var err_raw: String = String(res.get("error", "error"))
+		var msg: String = ""
+		match err_raw:
+			"email_confirmation_required":
+				msg = "Please verify your email to finish sign-in."
+			"password_required":
+				msg = "Please enter a password for email sign-in."
+			"age_verification_required":
+				msg = "13+ age verification is required to link an account."
+			_:
+				if err_raw.begins_with("network_error"):
+					msg = "Network error. Please check your connection and try again."
+				else:
+					msg = "Could not link: %s" % err_raw.replace("_", " ")
+		EventBus.toast_requested.emit(msg, "warn")
 
 
 func _on_copy_code_pressed() -> void:
@@ -730,6 +784,8 @@ func _refresh_bonus_tab() -> void:
 
 
 func _open_ad_preview(reward_type: String) -> void:
+	if not AppContainer.is_ads_enabled():
+		return
 	sfx_requested.emit("ui_click", 1.0)
 	_pending_ad_reward = reward_type
 	if reward_type == "coins":

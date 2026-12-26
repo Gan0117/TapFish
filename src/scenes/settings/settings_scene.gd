@@ -5,8 +5,12 @@ extends Control
 
 signal sfx_requested(sfx_name: String, pitch_scale: float)
 signal replay_tutorial_requested()
+signal account_deleted()
+
+const PRIVACY_POLICY_URL: String = "https://gan0117.github.io/TapFish/privacy.html"
 
 var _suppress_save: bool = false
+var _is_deleting: bool = false
 
 @onready var music_slider: HSlider = $MainVBox/Scroll/Content/AudioCard/AudioVBox/MusicRow/MusicSlider
 @onready var music_val_label: Label = $MainVBox/Scroll/Content/AudioCard/AudioVBox/MusicRow/MusicValLabel
@@ -16,6 +20,11 @@ var _suppress_save: bool = false
 @onready var lang_opt: OptionButton = $MainVBox/Scroll/Content/LangCard/LangVBox/LangOpt
 @onready var replay_tut_btn: Button = $MainVBox/Scroll/Content/ExtrasCard/ExtrasVBox/ReplayTutBtn
 @onready var community_btn: Button = $MainVBox/Scroll/Content/ExtrasCard/ExtrasVBox/CommunityBtn
+@onready var privacy_btn: Button = $MainVBox/Scroll/Content/AccountCard/AccountVBox/PrivacyBtn
+@onready var delete_account_btn: Button = $MainVBox/Scroll/Content/AccountCard/AccountVBox/DeleteAccountBtn
+@onready var delete_confirm_modal: ColorRect = $DeleteConfirmModal
+@onready var cancel_delete_btn: Button = $DeleteConfirmModal/Card/VBox/BtnRow/CancelBtn
+@onready var confirm_delete_btn: Button = $DeleteConfirmModal/Card/VBox/BtnRow/ConfirmDeleteBtn
 
 
 func _ready() -> void:
@@ -35,8 +44,52 @@ func _ready() -> void:
 		sfx_requested.emit("ui_click", 1.0)
 		EventBus.navigate_requested.emit("community")
 	)
+	privacy_btn.pressed.connect(func() -> void:
+		sfx_requested.emit("ui_click", 1.0)
+		OS.shell_open(PRIVACY_POLICY_URL)
+	)
+	delete_account_btn.pressed.connect(func() -> void:
+		sfx_requested.emit("ui_click", 0.95)
+		delete_confirm_modal.visible = true
+	)
+	cancel_delete_btn.pressed.connect(func() -> void:
+		if _is_deleting:
+			return
+		sfx_requested.emit("ui_click", 0.95)
+		delete_confirm_modal.visible = false
+	)
+	confirm_delete_btn.pressed.connect(_on_confirm_delete_account_pressed)
 
 	refresh()
+
+
+func _on_confirm_delete_account_pressed() -> void:
+	if _is_deleting:
+		return
+	_is_deleting = true
+	confirm_delete_btn.disabled = true
+	cancel_delete_btn.disabled = true
+	confirm_delete_btn.text = "Deleting..."
+	sfx_requested.emit("ui_click", 0.9)
+
+	var res: Dictionary = await AppContainer.delete_account_and_reset_async()
+
+	confirm_delete_btn.disabled = false
+	cancel_delete_btn.disabled = false
+	confirm_delete_btn.text = "Permanently Delete"
+	delete_confirm_modal.visible = false
+	_is_deleting = false
+
+	if bool(res.get("ok", false)):
+		EventBus.toast_requested.emit("Account & data deleted.", "info")
+		refresh()
+		account_deleted.emit()
+	else:
+		var err_raw: String = String(res.get("error", "delete_account_failed"))
+		var msg: String = "Could not delete account: %s" % err_raw.replace("_", " ")
+		if err_raw.begins_with("network_error"):
+			msg = "Network error while deleting account. Please try again online."
+		EventBus.toast_requested.emit(msg, "warn")
 
 
 func refresh() -> void:
